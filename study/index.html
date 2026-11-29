@@ -544,6 +544,57 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* ══════════ SECTION TRANSITIONS (played by playFx; each app and section has its own) ══════════ */
+/* page effects */
+@keyframes fxFade{from{opacity:0}}
+@keyframes fxBloom{from{opacity:0;transform:scale(.96);filter:blur(5px)}}
+@keyframes fxTime{from{opacity:0;transform:translateX(calc(var(--fx-dir,1)*44px))}}
+@keyframes fxBreath{from{opacity:0;transform:translateY(10px);filter:blur(3px)}}
+@keyframes fxPaper{from{opacity:0;transform:translateY(30px) rotate(-.6deg)}}
+@keyframes fxMap{from{opacity:0;transform:translateX(calc(var(--fx-dir,1)*32px)) scale(1.04)}}
+@keyframes fxCurtain{from{clip-path:inset(0 50% 0 50%);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes fxGift{0%{opacity:0;transform:scale(.9)}60%{opacity:1;transform:scale(1.025)}100%{transform:none}}
+@keyframes fxSprint{0%{opacity:0;transform:translateX(calc(var(--fx-dir,1)*70px))}70%{opacity:1;transform:translateX(calc(var(--fx-dir,1)*-6px))}100%{transform:none}}
+@keyframes fxTurn{from{opacity:0;transform:perspective(1200px) rotateY(-26deg)}}
+@keyframes fxMoon{from{clip-path:circle(0% at 50% 110px);opacity:.3}to{clip-path:circle(150% at 50% 110px);opacity:1}}
+@keyframes fxRiseSm{from{opacity:0;transform:translateY(12px)}}
+/* pieces inside a page */
+@keyframes fxTitle{from{opacity:0;transform:translateY(8px)}}
+@keyframes fxRise{from{opacity:0;transform:translateY(16px)}}
+@keyframes fxDrop{from{opacity:0;transform:translateY(-10px)}}
+@keyframes fxPolaroid{0%{opacity:0;transform:translateY(-26px) rotate(var(--fx-rot,-3deg))}70%{opacity:1;transform:translateY(2px) rotate(calc(var(--fx-rot,-3deg)*-.3))}100%{transform:none}}
+@keyframes fxInvite{from{opacity:0;transform:perspective(1000px) rotateX(-18deg) translateY(-12px)}}
+@keyframes fxBoard{from{opacity:0;transform:perspective(600px) rotateX(-80deg)}}
+@keyframes fxSlideR{from{opacity:0;transform:translateX(-14px)}}
+@keyframes fxFlip{from{opacity:0;transform:perspective(500px) rotateX(90deg)}}
+@keyframes fxBar{from{transform:scaleX(0)}}
+@keyframes fxPlate{from{opacity:0;transform:rotate(-8deg) scale(.85)}}
+@keyframes fxBasket{0%{opacity:0;transform:translateY(-18px)}60%{opacity:1;transform:translateY(3px)}100%{transform:none}}
+@keyframes fxFill{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fxCheck{from{opacity:0;transform:translateX(-8px)}}
+/* study: a marker underline draws itself under each section label */
+.fx-mark{position:relative}
+.fx-mark::after{content:'';position:absolute;left:0;bottom:-4px;height:3px;width:min(120px,50%);border-radius:3px;background:var(--lav);transform-origin:left center;animation:fxMarker .5s .15s cubic-bezier(.65,0,.35,1) both}
+@keyframes fxMarker{from{transform:scaleX(0)}}
+/* mood colour wash + gifts ribbon sweep */
+#fx-wash{position:fixed;inset:0;pointer-events:none;z-index:940;opacity:0}
+#fx-wash.w-mood{background:linear-gradient(100deg,transparent 0%,var(--blush-l) 30%,var(--lav-l) 50%,var(--mint-l) 70%,transparent 100%);animation:fxWash .8s ease-out both}
+#fx-wash.w-ribbon{background:linear-gradient(115deg,transparent 40%,var(--blush) 40%,var(--blush) 47%,var(--lav) 47%,var(--lav) 53%,var(--blush) 53%,var(--blush) 60%,transparent 60%);animation:fxRibbon .6s cubic-bezier(.65,0,.35,1) both}
+@keyframes fxWash{0%{opacity:0;transform:translateX(-60%)}35%{opacity:.85}100%{opacity:0;transform:translateX(60%)}}
+@keyframes fxRibbon{0%{opacity:.75;transform:translateX(-100%)}100%{opacity:.75;transform:translateX(100%)}}
+/* year in review confetti */
+.fx-confetti{position:fixed;inset:0;pointer-events:none;z-index:960;overflow:hidden}
+.fx-confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fxConf 1.4s cubic-bezier(.25,.6,.45,1) both}
+@keyframes fxConf{to{transform:translate(var(--x),75vh) rotate(var(--r));opacity:0}}
+/* phone bottom bar: the highlight slides to the new tab */
+.bb-ind{position:absolute;left:0;top:6px;height:50px;width:0;border-radius:14px;background:var(--lav-l);pointer-events:none;z-index:0;opacity:0}
+.bb-ind.on{opacity:1}
+.bb-ind.ready{transition:transform .35s cubic-bezier(.22,1,.36,1),width .35s cubic-bezier(.22,1,.36,1)}
+.bottom-bar .bb-item{position:relative;z-index:1}
+.bottom-bar.has-ind .bb-item.active{background:none}
+html[data-motion=off] .bb-ind.ready,html[data-motion=subtle] .bb-ind.ready{transition:none}
+html[data-motion=off] .fx-mark::after{animation:none}
 .reset-check{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);margin:14px 0 16px;cursor:pointer}
 .reset-check input{width:18px;height:18px;accent-color:var(--blush-d)}
 .mini-btn:disabled{opacity:.4;cursor:not-allowed}
@@ -1740,6 +1791,7 @@ function init(){
 }
 
 function showPage(id,btn){
+  const prevPg=document.querySelector('.page.active'),prevId=prevPg?prevPg.id.slice(5):null;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current');});
   document.getElementById('page-'+id).classList.add('active');
@@ -1756,6 +1808,9 @@ function showPage(id,btn){
   const more=document.getElementById('bb-more');if(more)more.classList.toggle('active',!ED.bottom.some(b=>b[0].split(':')[0]===id));
   const mm=document.getElementById('more-modal');if(mm&&mm.classList.contains('open'))closeModal('more-modal');
   if(window.matchMedia('(max-width:640px)').matches)window.scrollTo({top:0});
+  moveBottomInd();
+  const pg=document.getElementById('page-'+id),sub=id==='study'?document.querySelector('#page-study .sub-page.active'):null;
+  if(prevId!==id||!prevPg)playFx(sub?'study:'+sub.id.slice(6):id,pg,_fxIndex(id)-_fxIndex(prevId));
   SOUND.navigate();
 }
 
@@ -1767,6 +1822,7 @@ function showBudget(sub,btn){
   if(sub==='overview')updateBudgetOverview();
   if(sub==='bills')renderBills();
   if(sub==='debts')renderDebts();
+  playFx('budget:'+sub,document.getElementById('budget-'+sub));
 }
 
 function showReading(sub,btn){
@@ -1775,6 +1831,7 @@ function showReading(sub,btn){
   document.getElementById('reading-'+sub).classList.add('active');
   btn.classList.add('active');
   if(sub==='stats')updateReadingStats();
+  playFx('reading:'+sub,document.getElementById('reading-'+sub));
 }
 
 /* ─── DAILY ─── */
@@ -3234,6 +3291,133 @@ document.addEventListener('keydown',e=>{
 });
 const REDUCED_MOTION=matchMedia('(prefers-reduced-motion: reduce)');
 function smooth(){return REDUCED_MOTION.matches?'auto':'smooth';}
+window.REDUCED_MOTION_READY=true;
+
+/* ════════ SECTION TRANSITIONS ════════
+   each app has its own feel (FX_APP); each section can pick its own effect (FX).
+   p = page effect, d = ms, k = [selector, effect, ms, start delay, transform-origin] pieces that
+   come in one after another, w = colour wash, c = confetti, n = numbers that count up, m = marker underline.
+   Effects only move and fade (cheap on phones). "subtle" (or the phone's reduce-motion) = a quick fade; "off" = none. */
+var FX_APP={
+  bloom:  {p:'fxBloom', d:330,e:'cubic-bezier(.22,1,.36,1)',st:35},
+  gifts:  {p:'fxGift',  d:380,e:'cubic-bezier(.22,1,.36,1)',st:45},
+  study:  {p:'fxFade',  d:260,e:'cubic-bezier(.4,0,.2,1)',  st:30},
+  nourish:{p:'fxSprint',d:320,e:'cubic-bezier(.22,1,.36,1)',st:35},
+  care:   {p:'fxBreath',d:450,e:'cubic-bezier(.25,.8,.35,1)',st:55}
+};
+var FX={
+  // bloom
+  daily:{p:'fxBloom'},
+  weekly:{p:'fxTime',d:300},monthly:{p:'fxTime',d:300},quarterly:{p:'fxTime',d:300},
+  habits:{p:'fxFade',d:220,k:[['.habit-tbl tbody tr','fxDrop',280,60]]},
+  wellness:{p:'fxBreath',d:400},
+  budget:{p:'fxFade',d:220,k:[['.sub-page.active .card','fxRise',340,40]],n:'budget'},
+  'budget:overview':{p:'fxRiseSm',d:280,n:'budget'},
+  reading:{p:'fxPaper'},notes:{p:'fxPaper'},
+  goals:{p:'fxFade',d:220,k:[['.card','fxRise',340,40]]},
+  mood:{p:'fxFade',d:260,w:'mood'},
+  vision:{p:'fxFade',d:220,k:[['.card','fxPolaroid',460,40]]},
+  travel:{p:'fxMap',d:380},
+  review:{p:'fxCurtain',d:520,e:'cubic-bezier(.65,0,.35,1)',c:1,n:'.stat-num'},
+  insights:{p:'fxFade',d:220,k:[['.card','fxRise',340,40]]},
+  // gifts
+  dates:{p:'fxGift',w:'ribbon'},
+  events:{p:'fxFade',d:240,w:'ribbon',k:[['#events > *','fxInvite',460,60,'top center']]},
+  // study
+  'study:timetable':{p:'fxFade',d:220,m:1,k:[['.tt tbody tr','fxBoard',360,60,'top center']]},
+  'study:assignments':{p:'fxFade',d:220,m:1,k:[['.gl-row','fxSlideR',300,60]]},
+  'study:exams':{p:'fxFade',d:220,m:1,k:[['.stat-card','fxFlip',420,60,'center top'],['.gl-row','fxSlideR',300,200]],n:'.stat-num'},
+  'study:grades':{p:'fxFade',d:220,m:1,k:[['.hbar .fill','fxBar',600,100,'left center'],['.gl-row','fxSlideR',300,200]]},
+  'study:notes':{p:'fxTurn',d:420,m:1,o:'left center'},
+  // nourish
+  meals:{p:'fxFade',d:220,k:[['.meal-grid .md, .meal-grid input','fxPlate',360,40],['.groc-item','fxBasket',380,250]]},
+  fitness:{p:'fxSprint',d:360,k:[['#diet-area > div','fxFill',600,250]]},
+  // care
+  health:{p:'fxBreath',k:[['#med-today > *, #med-list .gl-row','fxCheck',420,120]]},
+  cycle:{p:'fxMoon',d:650,e:'cubic-bezier(.45,0,.25,1)'},
+  _sub:{p:'fxRiseSm',d:280}
+};
+function motionLevel(){const m=getLook().motion||'full';return m==='off'?'off':(m==='subtle'||REDUCED_MOTION.matches)?'subtle':'full';}
+var _fxTimer=0;
+function _fxClear(){
+  document.querySelectorAll('[data-fxa]').forEach(e=>{e.style.removeProperty('animation');e.style.removeProperty('transform-origin');e.style.removeProperty('--fx-dir');e.style.removeProperty('--fx-rot');e.removeAttribute('data-fxa');});
+}
+// "important" so the effect also runs as a quick fade when the phone asks for reduced motion
+function _fxRun(el,name,dur,ease,delay,origin){
+  el.style.setProperty('animation',name+' '+dur+'ms '+ease+' '+(delay||0)+'ms both','important');
+  if(origin)el.style.setProperty('transform-origin',origin);el.setAttribute('data-fxa','');
+}
+function playFx(key,el,dir){
+  if(!window.FX||!window.REDUCED_MOTION_READY)return;   // nothing to play while the page is still starting up
+  clearTimeout(_fxTimer);_fxClear();
+  document.querySelectorAll('.fx-mark').forEach(m=>m.classList.remove('fx-mark'));
+  const lvl=motionLevel();if(lvl==='off'||!el)return;
+  void el.offsetWidth;   // restart the animation even when the same effect plays again
+  if(lvl==='subtle'){_fxRun(el,'fxFade',160,'ease-out',0);_fxTimer=setTimeout(_fxClear,300);return;}
+  const app=FX_APP[EDITION]||FX_APP.bloom,s=FX[key]||(key.includes(':')?FX._sub:{}),dur=s.d||app.d,ease=s.e||app.e;
+  el.style.setProperty('--fx-dir',dir<0?-1:1);
+  _fxRun(el,s.p||app.p,dur,ease,0,s.o);
+  let end=dur;
+  const groups=(s.k||[]).concat(el.classList.contains('page')?[['.page-title','fxTitle',380,80]]:[]);
+  groups.forEach(([sel,name,kd,base,origin])=>{
+    [...el.querySelectorAll(sel)].slice(0,40).forEach((x,i)=>{
+      const dl=(base||0)+Math.min(i,14)*(s.st||app.st);
+      x.style.setProperty('--fx-rot',(i%2?3:-3)+'deg');_fxRun(x,name,kd||dur,ease,dl,origin);end=Math.max(end,dl+(kd||dur));
+    });
+  });
+  if(s.w)fxWash(s.w);
+  if(s.c)fxConfetti();
+  if(s.n)fxCount(el,s.n);
+  if(s.m)el.querySelectorAll('.section-label').forEach(l=>l.classList.add('fx-mark'));
+  _fxTimer=setTimeout(_fxClear,end+150);
+}
+function fxWash(kind){
+  let w=document.getElementById('fx-wash');
+  if(!w){w=document.createElement('div');w.id='fx-wash';w.setAttribute('aria-hidden','true');w.onanimationend=()=>{w.className='';};document.body.appendChild(w);}
+  w.className='';void w.offsetWidth;w.className='w-'+kind;
+}
+function fxConfetti(){
+  const box=document.createElement('div'),cols=['var(--lav)','var(--blush)','var(--mint)','var(--butter)','var(--peach)'];
+  box.className='fx-confetti';box.setAttribute('aria-hidden','true');
+  let h='';for(let i=0;i<28;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cols[i%5]+';--r:'+Math.round(Math.random()*720-360)+'deg;--x:'+Math.round(Math.random()*80-40)+'px;animation-delay:'+Math.round(Math.random()*250)+'ms;animation-duration:'+Math.round(1100+Math.random()*700)+'ms"></i>';
+  box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>box.remove(),2300);
+}
+// numbers roll up from 0; the real text is put back at the end (and nothing is overwritten if the page redraws meanwhile)
+function fxCount(el,n){
+  let jobs=[];
+  if(n==='budget'&&typeof incomes!=='undefined'){
+    const inc=incomes.reduce((s,i)=>s+i.amount,0),exp=expenses.reduce((s,e)=>s+e.amount,0);
+    jobs=[['budget-left',inc-exp],['ov-income',inc],['ov-spent',exp]].map(([id,v])=>[document.getElementById(id),v,x=>fmt(x)]);
+  }else el.querySelectorAll(n).forEach(x=>{const t=x.textContent.trim();if(/^\d[\d,]*$/.test(t)){const comma=t.includes(',');jobs.push([x,+t.replace(/,/g,''),v=>comma?v.toLocaleString():String(v)]);}});
+  jobs.forEach(([x,target,f])=>{
+    if(!x||!target||!isFinite(target))return;
+    const orig=x.textContent,t0=performance.now(),D=650;let last=null;
+    const step=t=>{
+      if(last!==null&&x.textContent!==last)return;          // page redrew it: leave the new value alone
+      const p=Math.min(1,(t-t0)/D);
+      if(p>=1){x.textContent=orig;return;}
+      last=f(Math.round(target*(1-Math.pow(1-p,3))));x.textContent=last;requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+// position of a section in its tab row, so moving "forward" and "back" slide opposite ways
+function _fxIndex(id){
+  const tabs=[...document.querySelectorAll('.tab-btn')].filter(b=>b.style.display!=='none');
+  return tabs.findIndex(b=>(b.getAttribute('onclick')||'').includes("'"+id+"'"));
+}
+// phone bottom bar: one highlight that slides between tabs
+function moveBottomInd(){
+  const bar=document.querySelector('.bottom-bar');if(!bar)return;
+  let ind=bar.querySelector('.bb-ind');
+  if(!ind){ind=document.createElement('span');ind.className='bb-ind';ind.setAttribute('aria-hidden','true');bar.prepend(ind);bar.classList.add('has-ind');}
+  const a=bar.querySelector('.bb-item.active');
+  if(!a||!a.offsetWidth){ind.classList.remove('on');return;}
+  ind.style.width=a.offsetWidth+'px';ind.style.height=a.offsetHeight+'px';ind.style.top=a.offsetTop+'px';
+  ind.style.transform='translateX('+a.offsetLeft+'px)';ind.classList.add('on');
+  if(!ind.classList.contains('ready'))requestAnimationFrame(()=>ind.classList.add('ready'));
+}
+addEventListener('resize',()=>{const i=document.querySelector('.bb-ind');if(i)i.classList.remove('ready');moveBottomInd();});
 function skipToPlanner(){
   if(!appOpen())startPlanner();
   setTimeout(()=>{const t=document.querySelector('.page.active .page-title');if(t){t.tabIndex=-1;t.focus();}},250);
@@ -3426,7 +3610,8 @@ const THEMES=[
   {id:'midnight',name:'bloom at night',look:{accent:'lavender',paper:'cream',font:'classic',pattern:'none',mode:'dark',cards:'outlined',corners:'soft'}},
   {id:'moon',name:'moonlit plum',look:{accent:'plum',paper:'lilac',font:'editorial',pattern:'dots',mode:'dark',cards:'shadow',corners:'round'}}
 ];
-const DEFAULT_LOOK={theme:'bloom',mode:'light',accent:'lavender',customAccent:'#C9B8F0',paper:'cream',font:'classic',size:'m',pattern:'none',corners:'soft',cards:'outlined'};
+const MOTIONS=[{id:'full',name:'✨ full'},{id:'subtle',name:'🍃 subtle'},{id:'off',name:'⏸ off'}];
+const DEFAULT_LOOK={theme:'bloom',mode:'light',accent:'lavender',customAccent:'#C9B8F0',paper:'cream',font:'classic',size:'m',pattern:'none',corners:'soft',cards:'outlined',motion:'full'};
 
 function hexToHsl(hex){
   const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
@@ -3447,7 +3632,7 @@ function loadFont(spec){
 function applyAppearance(){
   const s=getLook(),root=document.documentElement,st=root.style,dark=isDark(s);
   root.dataset.mode=dark?'dark':'light';
-  root.dataset.pattern=s.pattern;root.dataset.corners=s.corners;root.dataset.cards=s.cards;
+  root.dataset.pattern=s.pattern;root.dataset.corners=s.corners;root.dataset.cards=s.cards;root.dataset.motion=s.motion||'full';
   // accent colour → the lavender family, which drives tabs, buttons, highlights
   const accHex=s.accent==='custom'?s.customAccent:(ACCENTS.find(a=>a.id===s.accent)||ACCENTS[0]).hex;
   if(s.accent==='lavender'){['--lav','--lav-l','--lav-d'].forEach(v=>st.removeProperty(v));}
@@ -3479,7 +3664,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(get
 
 function setLook(patch,isTheme){
   const s=Object.assign(getLook(),patch);
-  if(!isTheme)s.theme='custom';
+  if(!isTheme&&!('motion' in patch))s.theme='custom';   // motion isn't part of a theme's look
   STORE.save('look',s);applyAppearance();renderLookSec();
 }
 // While dragging inside the colour picker: update colours live, but don't redraw the panel
@@ -3516,6 +3701,7 @@ function renderLookSec(){
     +'<div class="set-group"><div class="set-label">text size</div><div class="set-row">'+chips(SIZES,'size')+'</div></div>'
     +'<div class="set-group"><div class="set-label">card style</div><div class="set-row">'+chips(CARDS,'cards')+'</div></div>'
     +'<div class="set-group"><div class="set-label">corners</div><div class="set-row">'+chips(CORNERS,'corners')+'</div></div>'
+    +'<div class="set-group"><div class="set-label">motion</div><div class="set-row">'+chips(MOTIONS,'motion')+'</div><div class="set-note">how sections animate when you switch. “subtle” is a quick fade'+(REDUCED_MOTION.matches?' — your device asks for reduced motion, so “full” plays as subtle':'')+'.</div></div>'
     +'<button class="mini-btn" onclick="STORE.save(\'look\',DEFAULT_LOOK);applyAppearance();renderLookSec();toast(\'back to the original bloom look ✦\')">↺ back to the original look</button>';
 }
 function showSetSec(id){
@@ -4597,6 +4783,10 @@ function showStudy(sub,btn){
   if(sub==='exams')renderExams();if(sub==='grades')renderGrades();
   const bbs=document.querySelectorAll('.bb-item[data-page^="sub:"]');
   if(bbs.length){bbs.forEach(b=>b.classList.toggle('active',b.dataset.page==='sub:'+sub));const m=document.getElementById('bb-more');if(m)m.classList.toggle('active',![...bbs].some(b=>b.dataset.page==='sub:'+sub));}
+  moveBottomInd();
+  const subs=[...document.querySelectorAll('#study-subnav .sub-btn')];
+  if(document.getElementById('page-study').classList.contains('active'))playFx('study:'+sub,document.getElementById('study-'+sub),subs.indexOf(btn)-(window._studyIdx||0));
+  window._studyIdx=subs.indexOf(btn);
 }
 function studyData(){return Object.assign({periods:['8:00','9:00','10:00','11:00','12:00','1:00','2:00','3:00'],tt:{}},STORE.load('study',{}));}
 function renderTimetable(){
