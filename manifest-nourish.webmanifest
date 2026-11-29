@@ -1,0 +1,18 @@
+{
+  "id": "./nourish/",
+  "name": "bloom nourish — meals, workouts & diet",
+  "short_name": "bloom nourish",
+  "description": "weekly meal planner with an automatic grocery list, a workout generator and an optional diet chart.",
+  "start_url": "./nourish/",
+  "scope": "./nourish/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#EFF9F3",
+  "theme_color": "#3A8E6E",
+  "categories": ["health", "fitness", "food"],
+  "icons": [
+    { "src": "icons/nourish-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/nourish-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/nourish-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

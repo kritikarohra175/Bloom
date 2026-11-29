@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!--EDITION: build-addons.ps1 replaces this line in each add-on copy (sets the base URL and window.BLOOM_EDITION). Edit only this main file, then re-run the script.-->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#C0607A">
@@ -547,6 +548,102 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
 .mini-btn:disabled{opacity:.4;cursor:not-allowed}
 .install-steps{counter-reset:s;list-style:none;margin:6px 0 10px}
 .install-steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text);line-height:1.6;margin-bottom:10px}
+/* ══════════ MOBILE: comfortable & accessible on phones ══════════ */
+/* iPhone home-screen apps draw under the status bar / notch — keep content clear of it */
+.nav{padding-top:env(safe-area-inset-top)}
+button,a,[role=button],[role=checkbox],.chip,label{touch-action:manipulation;-webkit-tap-highlight-color:rgba(123,94,167,.12)}
+.gl-f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gl-cap{display:none;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+@media (pointer:coarse),(max-width:640px){
+  /* text fields at 16px so iPhones don't zoom the page when you tap them */
+  input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea,[contenteditable="true"]{font-size:16px!important}
+  /* finger-sized controls: 44px */
+  .nav-btn,.print-btn,.sound-btn,.mini-btn,.chip,.sub-btn,.tab-btn,.add-btn,.tpl-btn,.nav-today-btn,.mood-btn,.dose,.modal-close,.cover-btn,.gl-chip,.set-tab,.modal-action{min-height:44px}
+  .nav-btn,.print-btn,.sound-btn{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  .nav-pager-btn{width:44px;height:44px}
+  .del-btn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+  .gl-row input,.gl-row select,.time-in{min-height:44px}
+  .inp-row{min-height:50px}.inp-row input{min-height:40px}
+  .row-item{min-height:50px}
+  /* tick boxes: bigger, plus an invisible larger hit area around them */
+  .check-circle,.check-sq{width:24px;height:24px;position:relative}
+  .check-circle::after,.check-sq::after{content:'';position:absolute;inset:-10px}
+  .groc-item,.ex-row{min-height:50px;align-items:center}
+  .groc-item input,.ex-row input,.gl-check input,.reset-check input,.row-item input[type=checkbox]{width:24px!important;height:24px!important}
+  .hc{width:32px;height:32px}
+  .cup{width:40px;height:50px}
+  .swatch{width:44px;height:44px}
+  .switch{width:54px;height:32px}.switch span::before{width:26px;height:26px}.switch input:checked+span::before{transform:translateX(22px)}
+  .tb-focus{min-width:44px;min-height:40px;opacity:.75}
+  .rating-stars span{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;font-size:22px}
+  .drag-handle{padding:12px 8px;font-size:16px}
+  .groc-item .del-btn,.row-item .del-btn{margin-left:auto}
+  /* every text box on a page is at least finger height */
+  .page input:not([type=checkbox]):not([type=radio]):not([type=color]),.page select{min-height:44px}
+  .tb-focus{min-height:44px}
+  .sleep-input{min-height:44px;width:100%}
+  #emotion-tags .tag,#vision-tags .tag,#genre-tags .tag{min-height:44px;display:inline-flex;align-items:center}
+  .switch{position:relative}.switch::after{content:'';position:absolute;inset:-7px -4px}
+  #week-grid>div>[contenteditable]{min-height:44px!important}
+}
+@media (max-width:640px){
+  /* nothing smaller than ~11.5px */
+  .section-label,.set-label,.gl-head,.groc-cat,.stat-lbl,.ins-sub,.legend-row,.vbar .lb,.vbar .n,.hbar .val,.up-badge small,.cy-cal .hd,.ins-cal .hd,.habit-tbl th,.inp-lbl,.mood-day-name,.cal-cell-num,.cur-code,.cur-countries,.ex-how,.gl-extra,.tag,.up-main span,.set-note,.fw-label{font-size:11.5px!important}
+  .ins-day small,.cy-day .mood{font-size:10px}
+  /* monthly: a list of days (with weekday) instead of a tiny 7-column grid you can't type into */
+  #month-cal{grid-template-columns:1fr!important;gap:6px!important}
+  #month-cal>div:not(.cal-cell){display:none}
+  .cal-cell{min-height:0!important;flex-direction:row!important;align-items:center;gap:10px;padding:4px 10px 4px 4px!important}
+  .cal-cell-num{min-width:64px;min-height:44px;justify-content:center;font-size:14px!important;flex-shrink:0}
+  .cal-cell-num::before{content:attr(data-wd);font-size:11px;font-weight:600;color:var(--muted);margin-right:4px}
+  .cal-cell-body{min-height:44px;padding:10px 0;font-size:16px!important;line-height:1.4}
+  .cal-cell-body:empty:before{font-size:13px!important}
+  .water-cup div,.mood-day-cell div,.ins-day small{font-size:11px!important}
+  .mood-week-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important}
+  #sleep-log>div{grid-template-columns:repeat(4,1fr)!important}
+  #sleep-log div div,.tt th,#budget-expenses .card>div[style*="grid-template-columns"] div{font-size:11.5px!important}
+  #challenge-goal{width:64px!important}
+  /* header fits a phone: print lives in the "more" sheet, the saved badge floats */
+  .nav-top{position:relative;gap:6px}
+  .nav-top .print-btn{display:none!important}
+  .saved-badge{position:absolute;left:16px;bottom:-2px;margin:0;font-size:10.5px!important}
+  .nav-logo{flex-shrink:0}
+  .mood-day-cell{padding:8px 2px!important}
+  .cover{padding-top:calc(28px + env(safe-area-inset-top))!important}
+  /* weekly: one day per row instead of seven skinny columns */
+  #week-grid{grid-template-columns:1fr!important;gap:8px!important}
+  #week-grid>div{min-height:0!important;display:grid!important;grid-template-columns:52px 1fr;column-gap:12px;padding:10px 12px!important}
+  #week-grid>div>div:nth-child(1){grid-column:1;grid-row:1;font-size:12px!important}
+  #week-grid>div>div:nth-child(2){grid-column:1;grid-row:2/span 2;font-size:26px!important}
+  #week-grid>div>[contenteditable]{grid-column:2;margin-top:0!important;min-height:38px!important;padding:8px 0;border-bottom:1px dashed var(--border);color:var(--text)!important}
+  #week-grid>div>[contenteditable]:nth-child(3){grid-row:1}
+  #week-grid>div>[contenteditable]:nth-child(4){grid-row:2}
+  #week-grid>div>[contenteditable]:nth-child(5){grid-row:3;border-bottom:none}
+  /* meals: each day becomes a small card with its four meals in a 2×2 grid */
+  .meal-grid{grid-template-columns:1fr 1fr!important;overflow:visible}
+  .meal-grid .mh,.meal-grid>div:first-child{display:none}
+  .meal-grid .md{grid-column:1/-1;padding:14px 2px 0;font-size:14px}
+  .meal-grid input{min-width:0;min-height:44px}
+  /* wide tables keep their first column in view while you scroll sideways */
+  .habit-tbl td:first-child,.habit-tbl th:first-child,.tt td.tlabel,.tt th:first-child,.diet-table td:first-child,.diet-table th:first-child{position:sticky;left:0;z-index:1;background:var(--white)}
+  .habit-name-inp{width:100px}
+  /* editable lists: show each field's name above it (no column headings on phones) */
+  .gl-cap{display:block}
+  .gl-row{padding:10px 12px}
+  /* dialogs slide up from the bottom and fit the screen */
+  .modal-bg:not(.sheet-bg):not(#search-modal):not(#cur-modal){align-items:flex-end!important;padding:0!important}
+  .modal-bg:not(.sheet-bg):not(#search-modal):not(#cur-modal) .modal{max-width:100%!important;width:100%;border-radius:22px 22px 0 0;max-height:92vh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  #search-modal,#cur-modal{padding:max(12px,env(safe-area-inset-top)) 8px 8px!important}
+  #search-modal .modal,#cur-modal .modal{max-width:100%!important;width:100%;max-height:calc(100vh - 24px);overflow-y:auto}
+  .focus-widget{left:10px;right:10px;width:auto}
+  .page{padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
+  .nav-pager{gap:6px}
+  .nav-pager-label{min-width:0!important;flex:1}
+  .grid3 .row-item{flex-wrap:wrap}
+}
+
+@media (max-width:370px){.nav-date{display:none}}
+
 /* ══════════ LIFE MODULES ══════════ */
 /* editable lists (debts, bills, dates, gifts, assignments, medicines…) */
 .gl-head{display:flex;gap:8px;padding:0 4px 6px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
@@ -656,17 +753,17 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
     <div class="blob" style="width:160px;height:160px;background:var(--butter);top:50%;right:60px;transform:translateY(-50%);opacity:.28"></div>
   </div>
   <div style="position:relative;margin-bottom:6px">
-    <div style="font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#A07060;margin-bottom:14px;opacity:.9">softly productive · beautifully organized</div>
+    <div id="cv-kick" style="font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#A07060;margin-bottom:14px;opacity:.9">softly productive · beautifully organized</div>
     <div style="font-family:var(--font-head);font-size:80px;font-style:italic;background:linear-gradient(135deg,#C0607A 0%,#7C4D6A 55%,#B85C2A 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;letter-spacing:-2px;margin-bottom:2px">bloom</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px">
       <div style="height:1px;width:48px;background:var(--blush)"></div>
       <span style="font-size:13px;color:#C0607A;letter-spacing:3px">✦ ✦ ✦</span>
       <div style="height:1px;width:48px;background:var(--blush)"></div>
     </div>
-    <div style="font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:#B89880">digital planner</div>
+    <div id="cv-sub" style="font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:#B89880">digital planner</div>
   </div>
-  <p class="cover-tagline" style="margin-top:10px">plan softly. live fully.</p>
-  <div class="cover-pills">
+  <p class="cover-tagline" id="cv-tag" style="margin-top:10px">plan softly. live fully.</p>
+  <div class="cover-pills" id="cv-pills">
     <span class="pill pill-lav">✦ daily planner</span>
     <span class="pill pill-blush">✦ weekly view</span>
     <span class="pill pill-mint">✦ monthly calendar</span>
@@ -680,17 +777,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
     <span class="pill pill-sky">✦ vision board</span>
     <span class="pill pill-butter">✦ notes & journal</span>
     <span class="pill pill-sky">✦ travel tracker</span>
-    <span class="pill pill-mint">✦ meal planner</span>
-    <span class="pill pill-peach">✦ workouts & diet</span>
-    <span class="pill pill-blush">✦ dates & gifts</span>
-    <span class="pill pill-lav">✦ study planner</span>
-    <span class="pill pill-butter">✦ health records</span>
-    <span class="pill pill-blush">✦ cycle tracker</span>
     <span class="pill pill-lav">✦ year in review</span>
   </div>
-  <button class="cover-btn" onclick="startPlanner()">open my planner →</button>
-  <div class="cover-stats">
-    <div class="c-stat"><div class="c-stat-num" style="color:#C0607A">20</div><div class="c-stat-label">tracker sections</div></div>
+  <button class="cover-btn" id="cv-btn" onclick="startPlanner()">open my planner →</button>
+  <div class="cover-stats" id="cv-stats">
+    <div class="c-stat"><div class="c-stat-num" style="color:#C0607A">14</div><div class="c-stat-label">tracker sections</div></div>
     <div class="c-stat"><div class="c-stat-num" style="color:#3A8E6E">40+</div><div class="c-stat-label">planner pages</div></div>
     <div class="c-stat"><div class="c-stat-num" style="color:#B85C2A">∞</div><div class="c-stat-label">soft potential</div></div>
   </div>
@@ -725,6 +816,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
     <button class="tab-btn" onclick="showPage('meals',this)">🍽️ meals</button>
     <button class="tab-btn" onclick="showPage('fitness',this)">🏋️ fitness</button>
     <button class="tab-btn" onclick="showPage('dates',this)">🎁 dates & gifts</button>
+    <button class="tab-btn" onclick="showPage('events',this)">🎉 events</button>
     <button class="tab-btn" onclick="showPage('study',this)">🎓 study</button>
     <button class="tab-btn" onclick="showPage('health',this)">🩺 health</button>
     <button class="tab-btn" onclick="showPage('cycle',this)">🌙 cycle</button>
@@ -1372,6 +1464,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
   <div class="card ap"><div class="section-label">🎁 gift planner</div><div id="gift-stats" style="margin-bottom:10px"></div><div id="gift-list"></div><datalist id="people-names"></datalist></div>
 </div>
 
+<!-- ══════════════ EVENTS (bloom gifts) ══════════════ -->
+<div class="page" id="page-events">
+  <h1 class="page-title">event planner ✦</h1>
+  <p class="page-sub">birthdays, parties, festivals, weddings — guests, to-dos and budget in one place 🎉</p>
+  <div id="events"></div>
+</div>
+
 <!-- ══════════════ STUDY ══════════════ -->
 <div class="page" id="page-study">
   <h1 class="page-title">study ✦</h1>
@@ -1397,10 +1496,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
   <div class="grid2" style="margin-bottom:14px">
     <div class="card as"><div class="section-label">💊 today’s medicines</div><div id="med-today"></div></div>
     <div class="card al"><div class="section-label">🪪 key info</div>
-      <div class="inp-row" style="margin-bottom:6px"><span class="inp-lbl">blood group</span><input type="text" data-sid="f_health_blood" placeholder="e.g. B+"></div>
-      <div class="inp-row" style="margin-bottom:6px"><span class="inp-lbl">allergies</span><input type="text" data-sid="f_health_allergies" placeholder="none known"></div>
-      <div class="inp-row" style="margin-bottom:6px"><span class="inp-lbl">conditions</span><input type="text" data-sid="f_health_conditions" placeholder="anything a doctor should know"></div>
-      <div class="inp-row"><span class="inp-lbl">emergency</span><input type="text" data-sid="f_health_emergency" placeholder="name & phone"></div>
+      <div class="inp-row" style="margin-bottom:6px"><span class="inp-lbl">blood group</span><input type="text" data-hi="blood" data-nolegacy="1" placeholder="e.g. B+" onchange="setHealthInfo(this)"></div>
+      <div class="inp-row" style="margin-bottom:6px"><span class="inp-lbl">allergies</span><input type="text" data-hi="allergies" data-nolegacy="1" placeholder="none known" onchange="setHealthInfo(this)"></div>
+      <div class="inp-row" style="margin-bottom:6px"><span class="inp-lbl">conditions</span><input type="text" data-hi="conditions" data-nolegacy="1" placeholder="anything a doctor should know" onchange="setHealthInfo(this)"></div>
+      <div class="inp-row"><span class="inp-lbl">emergency</span><input type="text" data-hi="emergency" data-nolegacy="1" placeholder="name & phone" onchange="setHealthInfo(this)"></div>
     </div>
   </div>
   <div class="card" style="margin-bottom:14px"><div class="section-label">💊 medicines & supplements</div><div id="med-list"></div></div>
@@ -1487,6 +1586,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
         <button class="mini-btn" onclick="toggleSound();renderDataSec()" id="set-sound-btn">🔊 sounds</button>
         <button class="mini-btn" onclick="closeModal('settings-modal');openInstall()" id="set-install-btn">📲 install bloom</button>
       </div>
+      <div class="set-label">bloom apps</div>
+      <p class="set-note">each app opens separately and can be installed on its own.</p>
+      <div class="sheet-grid" id="set-apps" style="margin-bottom:18px"></div>
       <div class="set-label">start over</div>
       <p class="set-note">erase everything in this planner. download a backup first if you might want it back.</p>
       <button class="mini-btn danger" onclick="resetAll()">↺ reset planner</button>
@@ -1553,6 +1655,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
     <div class="sheet-grid" id="more-grid"></div>
     <div class="set-label" style="margin-top:18px">tools</div>
     <div class="sheet-grid" id="more-tools"></div>
+    <div class="set-label" style="margin-top:18px">bloom apps</div>
+    <div class="sheet-grid" id="more-apps"></div>
   </div>
 </div>
 
@@ -1583,6 +1687,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="sr-announce" aria-live="polite"></div>
 <div class="footer" id="main-footer" style="display:none" id="quote-footer"></div>
 
 <script src="firebase-config.js"></script>
@@ -1601,6 +1706,8 @@ function startPlanner(){
   document.getElementById('main-footer').style.display='block';
   document.body.classList.add('app-open');
   init();
+  // add-ons open on their own home page
+  if(ED.home!=='daily')setTimeout(()=>{goToPage(ED.home);placeGlance();renderGlance();},150);
 }
 
 let expenses=[];
@@ -1640,9 +1747,12 @@ function showPage(id,btn){
   sn.innerHTML='';sn.className='sub-nav';
   if(id==='insights')buildInsights();
   if(typeof LIFE_RENDER!=='undefined'&&LIFE_RENDER[id])LIFE_RENDER[id]();
+  // tell screen-reader users the section changed (VoiceOver / TalkBack)
+  const ann=document.getElementById('sr-announce'),pt=document.querySelector('#page-'+id+' .page-title');if(ann&&pt)ann.textContent=pt.textContent.replace('✦','').trim()+' page';
+  if(id==='habits')setTimeout(scrollHabitsToToday,50);
   // phone bottom bar: highlight the section, or "more" for the rest
   document.querySelectorAll('.bb-item[data-page]').forEach(b=>{const on=b.dataset.page===id;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-  const more=document.getElementById('bb-more');if(more)more.classList.toggle('active',!['daily','weekly','habits','budget'].includes(id));
+  const more=document.getElementById('bb-more');if(more)more.classList.toggle('active',!ED.bottom.some(b=>b[0].split(':')[0]===id));
   const mm=document.getElementById('more-modal');if(mm&&mm.classList.contains('open'))closeModal('more-modal');
   if(window.matchMedia('(max-width:640px)').matches)window.scrollTo({top:0});
   SOUND.navigate();
@@ -1772,7 +1882,7 @@ function buildMonthly(){
     const isT=isCurMonth&&d===now.getDate();
     if(isT)cell.classList.add('today');
     const sid='cal_'+year+'_'+mon+'_'+d;
-    cell.innerHTML='<div class="cal-cell-num" title="click to mark / unmark" onclick="toggleDayMark(this.parentElement,'+mon+','+year+');event.stopPropagation()">'+d+'</div>'
+    cell.innerHTML='<div class="cal-cell-num" data-wd="'+DAYS[new Date(year,mon,d).getDay()].slice(0,3)+'" title="click to mark / unmark" onclick="toggleDayMark(this.parentElement,'+mon+','+year+');event.stopPropagation()">'+d+'</div>'
       +'<div class="cal-cell-body" contenteditable="true" data-sid="'+sid+'" data-placeholder="+ tap to plan..."></div>';
     cal.appendChild(cell);
   }
@@ -2467,7 +2577,8 @@ const STORE = {
     try { const d = localStorage.getItem('bloom_' + k); return d !== null ? JSON.parse(d) : fb; }
     catch(e) { return fb; }
   },
-  clear() { Object.keys(localStorage).filter(k => k.startsWith('bloom_')).forEach(k => localStorage.removeItem(k)); }
+  // only this app's own data — resetting bloom study never touches the planner, and vice versa
+  clear() { Object.keys(localStorage).filter(k => k.startsWith('bloom_') && editionOwns(k.slice(6))).forEach(k => localStorage.removeItem(k)); }
 };
 
 /* ── Saved indicator ── */
@@ -2482,8 +2593,11 @@ function showSaved() {
 /* ── Reset all: a gentle dialog that offers a backup first ── */
 function resetAll() {
   const synced = typeof SYNC !== 'undefined' && SYNC.user;
+  document.getElementById('reset-desc').textContent = EDITION === 'bloom'
+    ? 'this erases everything in your planner — every day, note, habit, budget and trip. your bloom add-ons are not touched. it can’t be undone.'
+    : 'this erases everything in ' + ED.title.split(' — ')[0] + '. your main planner and other add-ons are not touched. it can’t be undone.';
   document.getElementById('reset-sync-note').textContent = synced
-    ? 'you’re signed in to sync, so this also erases your planner on your other devices.' : '';
+    ? 'you’re signed in to sync, so this also erases it on your other devices.' : '';
   document.getElementById('reset-msg').textContent = '';
   document.getElementById('reset-confirm').checked = false;
   document.getElementById('reset-go').disabled = true;
@@ -2521,9 +2635,9 @@ async function exportBackup() {
   flushStaticSave();
   saveArrays();
   const data = {};
-  Object.keys(localStorage).filter(k => k.startsWith('bloom_')).forEach(k => { data[k] = localStorage.getItem(k); });
-  const backup = { app: 'bloom', version: 1, exportedAt: new Date().toISOString(), data };
-  const name = 'bloom-backup-' + dateKey(new Date()) + '.json';
+  Object.keys(localStorage).filter(k => k.startsWith('bloom_') && editionOwns(k.slice(6))).forEach(k => { data[k] = localStorage.getItem(k); });
+  const backup = { app: 'bloom', edition: EDITION, version: 1, exportedAt: new Date().toISOString(), data };
+  const name = 'bloom-' + (EDITION === 'bloom' ? '' : EDITION + '-') + 'backup-' + dateKey(new Date()) + '.json';
   const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
 
   // Phones (especially iPhone home-screen apps) handle the share sheet better than downloads.
@@ -2558,10 +2672,12 @@ async function importBackup(file) {
     _backupMsg("hmm, that file isn't a bloom backup", true); return;
   }
   const entries = Object.entries(backup.data).filter(([k, v]) => {
-    if (!k.startsWith('bloom_') || typeof v !== 'string') return false;
+    if (!k.startsWith('bloom_') || typeof v !== 'string' || !editionOwns(k.slice(6))) return false;
     try { JSON.parse(v); return true; } catch (e) { return false; }
   });
-  if (!entries.length) { _backupMsg('this backup is empty', true); return; }
+  if (!entries.length) {
+    _backupMsg(backup.edition && backup.edition !== EDITION ? 'this backup is from a different bloom app — open that app to restore it' : 'this backup is empty', true); return;
+  }
   const when = backup.exportedAt
     ? new Date(backup.exportedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
     : 'an unknown date';
@@ -2569,7 +2685,7 @@ async function importBackup(file) {
 
   // Keep the current data until the new data is fully written.
   const previous = {};
-  Object.keys(localStorage).filter(k => k.startsWith('bloom_')).forEach(k => { previous[k] = localStorage.getItem(k); });
+  Object.keys(localStorage).filter(k => k.startsWith('bloom_') && editionOwns(k.slice(6))).forEach(k => { previous[k] = localStorage.getItem(k); });
   clearTimeout(_sfTimer); _sfTimer = null;
   try {
     STORE.clear();
@@ -3125,13 +3241,14 @@ function skipToPlanner(){
 /* ── phone "more" sheet: every section + tools ── */
 function openMore(){
   const cur=(document.querySelector('.page.active')||{id:'page-daily'}).id.slice(5);
-  document.getElementById('more-grid').innerHTML=[...document.querySelectorAll('.tab-btn')].map(b=>{
+  document.getElementById('more-grid').innerHTML=[...document.querySelectorAll('.tab-btn')].filter(b=>b.style.display!=='none').map(b=>{
     const id=((b.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1];const t=b.textContent.trim(),sp=t.indexOf(' ');
     return '<button class="sheet-tile'+(id===cur?' active':'')+'" onclick="goToPage(\''+id+'\')"'+(id===cur?' aria-current="page"':'')+'><span class="bi" aria-hidden="true">'+t.slice(0,sp)+'</span>'+esc(t.slice(sp+1))+'</button>';}).join('');
   const tools=[['🔍','search','closeModal(\'more-modal\');openSearch()'],['🎨','customise','closeModal(\'more-modal\');openSettings()'],
     ['💾','backup','closeModal(\'more-modal\');openBackup()'],['🖨️','print','closeModal(\'more-modal\');setTimeout(()=>window.print(),300)']];
   if(!isStandalone())tools.push(['📲','install','closeModal(\'more-modal\');openInstall()']);
   document.getElementById('more-tools').innerHTML=tools.map(([i,l,a])=>'<button class="sheet-tile" onclick="'+a+'"><span class="bi" aria-hidden="true">'+i+'</span>'+l+'</button>').join('');
+  document.getElementById('more-apps').innerHTML=addonTiles();
   openModal('more-modal');
 }
 
@@ -3206,6 +3323,8 @@ function a11yPass(root){
     el.setAttribute('role','textbox');el.setAttribute('aria-multiline','true');
   });
   const sb=document.getElementById('sound-btn');if(sb)sb.setAttribute('aria-pressed',SOUND.isMuted()?'false':'true');
+  // phones: number fields bring up the number keypad
+  root.querySelectorAll('input[type=number]:not([inputmode])').forEach(el=>el.setAttribute('inputmode','decimal'));
 }
 // Enter / Space work on those boxes too, and arrow keys move through the habit grid
 document.addEventListener('keydown',e=>{
@@ -3402,7 +3521,7 @@ function showSetSec(id){
   document.querySelectorAll('.set-tab').forEach(t=>t.classList.toggle('active',t.dataset.sec===id));
   document.querySelectorAll('.set-sec').forEach(s=>s.classList.toggle('active',s.id==='set-'+id));
 }
-function renderDataSec(){const b=document.getElementById('set-sound-btn');if(b)b.textContent=SOUND.isMuted()?'🔇 sounds are off':'🔊 sounds are on';}
+function renderDataSec(){const sa=document.getElementById('set-apps');if(sa)sa.innerHTML=addonTiles();const b=document.getElementById('set-sound-btn');if(b)b.textContent=SOUND.isMuted()?'🔇 sounds are off':'🔊 sounds are on';}
 function openSettings(){
   FONTS.forEach(f=>loadFont(f.load));   // so each font chip previews in its own font
   document.getElementById('sync-tab').style.display=SYNC.configured()?'':'none';
@@ -3472,7 +3591,10 @@ function _searchIndex(){
   L('meds').forEach(m=>items.push({text:[m.name,m.dose].filter(Boolean).join(' · '),where:'health · medicines',go:()=>goToPage('health')}));
   L('symptoms').forEach(x=>items.push({text:[x.name,x.notes].filter(Boolean).join(' · '),where:'health · symptoms · '+(x.date||''),go:()=>goToPage('health')}));
   L('visits').forEach(v=>items.push({text:[v.doctor,v.reason,v.notes].filter(Boolean).join(' · '),where:'health · visits · '+(v.date||''),go:()=>goToPage('health')}));
-  return items.filter(i=>i.text&&i.text.trim());
+  eventsAll().forEach(e=>items.push({text:[e.name,e.notes,e.guests.map(g=>g.name).join(', '),e.tasks.map(x=>x.text).join(', ')].filter(Boolean).join(' · '),where:'events'+(e.date?' · '+e.date:''),go:()=>goToPage('events')}));
+  // each app only searches its own sections
+  const pageOf=w=>{const f=w.split(' ')[0];return ({journal:'notes'})[f]||f;};
+  return items.filter(i=>i.text&&i.text.trim()&&sectionVisible(pageOf(i.where)));
 }
 function _highlight(text,terms){
   const lower=text.toLowerCase();
@@ -3686,9 +3808,9 @@ const REMINDER_TEXT={
   habits:['habit check-in ✅','how did your habits go today? tick them off in bloom.'],
   journal:['a quiet moment ✍️','today’s journal prompt is waiting for you.']
 };
-function getReminders(){const r=STORE.load('reminders',{});const out=JSON.parse(JSON.stringify(DEFAULT_REMINDERS));
+function getReminders(){const r=STORE.load(edKey('reminders'),{});const out=JSON.parse(JSON.stringify(DEFAULT_REMINDERS));
   Object.keys(r).forEach(k=>{out[k]=typeof r[k]==='object'?Object.assign(out[k]||{},r[k]):r[k];});return out;}
-function _saveReminders(r){STORE.save('reminders',r);renderRemindSec();}
+function _saveReminders(r){STORE.save(edKey('reminders'),r);renderRemindSec();}
 async function toggleReminders(on){
   const r=getReminders();
   if(on&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}
@@ -3710,12 +3832,13 @@ function renderRemindSec(){
      '<div class="toggle" style="border-bottom:1.5px solid var(--border2)"><div class="tl"><b>gentle reminders</b><span>soft nudges for water, habits, planning and journaling</span></div>'
     +'<label class="switch"><input type="checkbox" '+(r.on?'checked':'')+' onchange="toggleReminders(this.checked)" aria-label="turn reminders on"><span></span></label></div>'
     +'<div style="'+(r.on?'':'opacity:.45;pointer-events:none')+'">'
-    +row('plan','🌸 plan my day','a morning nudge to fill in today’s page','at '+time('plan','time'))
+    +(EDITION!=='bloom'?'':row('plan','🌸 plan my day','a morning nudge to fill in today’s page','at '+time('plan','time'))
     +row('water','💧 drink water','regular sips through the day','every <select class="time-in" onchange="setReminder(\'water\',\'every\',+this.value)">'+[1,2,3,4].map(h=>'<option value="'+h+'"'+(r.water.every===h?' selected':'')+'>'+h+' hour'+(h>1?'s':'')+'</option>').join('')+'</select> from '+time('water','from')+' to '+time('water','to'))
     +row('habits','✅ habit check-in','tick off today’s habits','at '+time('habits','time'))
-    +row('journal','✍️ journal prompt','a few quiet minutes to write','at '+time('journal','time'))
-    +row('life','📅 bills, birthdays & deadlines','bills due, birthdays coming up, assignments & exams'+(cycleOn()?', your period':''),'daily at '+time('life','time'))
-    +row('meds','💊 medicines','at the times you set for each medicine on the 🩺 health page','')
+    +row('journal','✍️ journal prompt','a few quiet minutes to write','at '+time('journal','time')))
+    +row('life',({bloom:'💸 bills due',gifts:'🎂 birthdays & events',study:'📝 deadlines & exams',nourish:'🏋️ today’s workout',care:'🌙 period & follow-ups'})[EDITION],
+      ({bloom:'the day before and the day a bill is due',gifts:'birthdays, anniversaries and events coming up',study:'assignments due tomorrow and exams coming up',nourish:'a nudge on workout days',care:'a heads-up before your period and doctor follow-ups'})[EDITION],'daily at '+time('life','time'))
+    +(inEdition('health')?row('meds','💊 medicines','at the times you set for each medicine on the 🩺 health page',''):'')
     +'</div>'
     +'<p class="set-note" style="margin-top:12px">'+permNote+'<br>reminders arrive while bloom is open — in a browser tab, or as an installed app running in the background. phones may pause apps that haven’t been used for a while.</p>'
     +'<button class="mini-btn" onclick="notify(\'this is how reminders look 🌸\',\'soft, simple, and only when you want them.\')">send a test reminder</button>';
@@ -3725,7 +3848,8 @@ async function notify(title,body){
   if('Notification' in window&&Notification.permission==='granted'){
     try{
       const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
-      if(reg){await reg.showNotification(title,{body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'bloom-'+title});shown=true;}
+      const icon=EDITION==='bloom'?'icons/icon-192.png':'icons/'+EDITION+'-192.png';
+      if(reg){await reg.showNotification(title,{body,icon,badge:icon,tag:'bloom-'+title,data:{app:location.href.split(/[?#]/)[0]}});shown=true;}
       else{new Notification(title,{body,icon:'icons/icon-192.png'});shown=true;}
     }catch(e){}
   }
@@ -3735,11 +3859,11 @@ function _mins(t){const [h,m]=t.split(':').map(Number);return h*60+m;}
 function checkReminders(){
   const r=getReminders();if(!r.on)return;
   const d=new Date(),nowM=d.getHours()*60+d.getMinutes(),today=dateKey(d);
-  const fired=STORE.load('remindersFired',{});
+  const fired=STORE.load(edKey('remindersFired'),{});
   Object.keys(fired).forEach(k=>{if(!k.startsWith(today))delete fired[k];});
   const due=[];
-  ['plan','habits','journal'].forEach(id=>{if(r[id].on)due.push([id,_mins(r[id].time)]);});
-  if(r.water.on){for(let m=_mins(r.water.from);m<=_mins(r.water.to);m+=r.water.every*60)due.push(['water',m]);}
+  if(EDITION==='bloom')['plan','habits','journal'].forEach(id=>{if(r[id].on)due.push([id,_mins(r[id].time)]);});
+  if(EDITION==='bloom'&&r.water.on){for(let m=_mins(r.water.from);m<=_mins(r.water.to);m+=r.water.every*60)due.push(['water',m]);}
   // only fire reminders that came due in the last 10 minutes (not a pile of old ones on opening)
   due.forEach(([id,m])=>{const key=today+'_'+id+'_'+m;
     if(m<=nowM&&nowM-m<10&&!fired[key]){fired[key]=true;notify(REMINDER_TEXT[id][0],REMINDER_TEXT[id][1]);}});
@@ -3747,10 +3871,10 @@ function checkReminders(){
   if(r.life&&r.life.on){const m=_mins(r.life.time),key=today+'_life';
     if(m<=nowM&&nowM-m<10&&!fired[key]){fired[key]=true;lifeAlerts().forEach(([a,b])=>notify(a,b));}}
   // medicines at each of their own times (skipped if already ticked as taken)
-  if(r.meds&&r.meds.on){const tk=medTaken();STORE.load('meds',[]).filter(x=>medActive(x)&&x.remind!==false).forEach(med=>medTimes(med).forEach(tm=>{
+  if(inEdition('health')&&r.meds&&r.meds.on){const tk=medTaken();STORE.load('meds',[]).filter(x=>medActive(x)&&x.remind!==false).forEach(med=>medTimes(med).forEach(tm=>{
     const m=_mins(tm),key=today+'_med_'+med.id+'_'+tm;
     if(m<=nowM&&nowM-m<10&&!fired[key]&&!tk[med.id+'@'+tm]){fired[key]=true;notify('💊 time for '+med.name,(med.dose?med.dose+' · ':'')+'tick it off in bloom when done');}}));}
-  STORE.save('remindersFired',fired);
+  STORE.save(edKey('remindersFired'),fired);
 }
 
 /* ════════════ INSIGHTS ════════════ */
@@ -3782,7 +3906,7 @@ function buildInsights(){
   for(let d=1;d<=dim;d++){const m=mlog[y+'-'+(mo+1)+'-'+d];if(m)counts[m]=(counts[m]||0)+1;
     const ph=cySt&&cySt.ps.length?cyclePhaseOn(new Date(y,mo,d),cySt):null,per=ph&&ph.phase==='menstrual';
     mc+='<div class="ins-day'+(d===t.getDate()?' today':'')+'"'+(per?' style="box-shadow:inset 0 0 0 2px var(--blush-d)"':'')+' title="'+shortDate(new Date(y,mo,d))+(m?' · '+esc(m.split(' ').slice(1).join(' ')):' · no mood logged')+(ph?' · cycle day '+ph.day+' ('+ph.phase+')':'')+'"><small>'+d+'</small>'+(m?m.split(' ')[0]:'')+'</div>';}
-  mc+='</div>'+(cySt&&cySt.ps.length?'<div class="legend-row"><i style="box-shadow:inset 0 0 0 2px var(--blush-d)"></i> period days · hover a day for its cycle phase · <a href="#" onclick="event.preventDefault();goToPage(\'cycle\')">mood by phase →</a></div>':'');
+  mc+='</div>'+(cySt&&cySt.ps.length?'<div class="legend-row"><i style="box-shadow:inset 0 0 0 2px var(--blush-d)"></i> period days · hover a day for its cycle phase · '+(inEdition('cycle')?'<a href="#" onclick="event.preventDefault();goToPage(\'cycle\')">mood by phase →</a>':'<a href="'+addonHref('care')+'">mood by phase in bloom care →</a>')+'</div>':'');
   const moodRows=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([m,v])=>({label:m,v}));
   document.getElementById('ins-mood').innerHTML=mc+(moodRows.length?'<div style="margin-top:12px">'+_hbars(moodRows,'var(--lav)',v=>v+(v===1?' day':' days'))+'</div>'
     :'<div class="ins-empty">pick a mood on the 💜 mood page each day — your month will fill in here 🌱</div>');
@@ -3831,6 +3955,162 @@ function initFeatures(){
   checkReminders();setInterval(checkReminders,30000);
 }
 /* ════════════════════════════════════════════════════════════
+   EDITIONS — one codebase, five apps.
+   Main bloom = the planner. Add-ons live in sub-folders (gifts/, study/,
+   nourish/, care/) as copies made by build-addons.ps1 that set
+   window.BLOOM_EDITION. They share this website, so data entered in one
+   place shows up in the right app — but each app only resets / backs up
+   its own data.
+════════════════════════════════════════════════════════════ */
+const EDITION=window.BLOOM_EDITION||'bloom';
+const EDITIONS={
+  bloom:{title:'bloom — digital planner',kick:'softly productive · beautifully organized',sub:'digital planner',tag:'plan softly. live fully.',btn:'open my planner →',home:'daily',
+    pages:['daily','weekly','monthly','quarterly','habits','wellness','budget','reading','goals','mood','notes','vision','travel','review','insights'],
+    bottom:[['daily','🌸','today'],['weekly','📅','week'],['habits','✅','habits'],['budget','💸','budget']]},
+  gifts:{title:'bloom gifts — dates, gifts & events',kick:'never miss a moment',sub:'gifts & occasions',tag:'remember everyone. celebrate everything.',btn:'open bloom gifts →',home:'dates',
+    pages:['dates','events'],pills:['birthday countdowns','anniversaries','gift planner','gift budgets','event planner','guest lists & RSVPs','ready-made checklists','gentle reminders'],
+    stats:[['2','planners'],['∞','people to celebrate'],['0','forgotten birthdays']],bottom:[['dates','🎁','dates & gifts'],['events','🎉','events']]},
+  study:{title:'bloom study — study planner',kick:'study softly · score brightly',sub:'study planner',tag:'every class, deadline and exam — sorted.',btn:'open bloom study →',home:'study',
+    pages:['study'],pills:['class timetable','assignments','exam countdowns','grade tracker','subject averages','cornell notes','deadline reminders'],
+    stats:[['5','study tools'],['0','missed deadlines'],['∞','good grades']],
+    bottom:[['study:timetable','🗓️','timetable'],['study:assignments','📝','tasks'],['study:exams','⏳','exams'],['study:grades','💯','grades']]},
+  nourish:{title:'bloom nourish — meals, workouts & diet',kick:'eat well · move often',sub:'food & fitness',tag:'meals planned. workouts sorted. groceries done.',btn:'open bloom nourish →',home:'meals',
+    pages:['meals','fitness'],pills:['weekly meal planner','recipe box','automatic grocery list','workout generator','diet chart (optional)','calorie & protein targets'],
+    stats:[['7','day plans'],['1','tap grocery list'],['60+','exercises']],bottom:[['meals','🍽️','meals'],['fitness','🏋️','fitness']]},
+  care:{title:'bloom care — health & cycle',kick:'care for yourself, gently',sub:'health & cycle',tag:'your health records and cycle, in one calm place.',btn:'open bloom care →',home:'health',
+    pages:['health','cycle'],pills:['medicine checklist','dose reminders','symptoms log','doctor visits','vaccinations','cycle tracker','period predictions','mood by phase'],
+    stats:[['2','trackers'],['100%','private to you'],['∞','self-care']],bottom:[['health','🩺','health'],['cycle','🌙','cycle']]}
+};
+const ED=EDITIONS[EDITION]||EDITIONS.bloom;
+const ADDON_KEYS={gifts:['dates','gifts','events'],study:['study','assignments','exams','grades','cornell'],
+  nourish:['recipes','mealPlan','grocery','fitness','workoutLog','diet'],care:['meds','medTaken','symptoms','visits','vaccines','cycle','healthInfo']};
+const ADDON_URLS={gifts:'gifts/',study:'study/',nourish:'nourish/',care:'care/'};
+function inEdition(p){return ED.pages.includes(p);}
+function edKey(base){return EDITION==='bloom'?base:base+'_'+EDITION;}
+// which saved sections belong to this app (for reset / backup / restore)
+function editionOwns(k){
+  if(EDITION==='bloom')return !Object.values(ADDON_KEYS).some(a=>a.includes(k))&&!/^(reminders|remindersFired|sections)_/.test(k);
+  return ADDON_KEYS[EDITION].includes(k)||k===edKey('reminders')||k===edKey('remindersFired')||k===edKey('sections');
+}
+// add-on copies use <base href="../">, so every app resolves links from the bloom root folder
+function addonHref(ed){return ADDON_URLS[ed];}
+function applyEdition(){
+  document.documentElement.dataset.edition=EDITION;
+  if(EDITION==='bloom'){document.querySelectorAll('.tab-btn').forEach(b=>{const id=((b.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1];if(!inEdition(id))b.style.display='none';});}
+  else{
+    document.title=ED.title;
+    const set=(id,t)=>{const el=document.getElementById(id);if(el)el.textContent=t;};
+    set('cv-kick',ED.kick);set('cv-sub',ED.sub);set('cv-tag',ED.tag);set('cv-btn',ED.btn);
+    const cls=['pill-lav','pill-blush','pill-mint','pill-peach','pill-sky','pill-butter'];
+    document.getElementById('cv-pills').innerHTML=ED.pills.map((p,i)=>'<span class="pill '+cls[i%cls.length]+'">✦ '+esc(p)+'</span>').join('');
+    const col=['#C0607A','#3A8E6E','#B85C2A'];
+    document.getElementById('cv-stats').innerHTML=ED.stats.map((s,i)=>'<div class="c-stat"><div class="c-stat-num" style="color:'+col[i]+'">'+esc(s[0])+'</div><div class="c-stat-label">'+esc(s[1])+'</div></div>').join('');
+    document.querySelectorAll('.tab-btn').forEach(b=>{const id=((b.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1];if(!inEdition(id))b.style.display='none';});
+    if(ED.pages.length<2){const w=document.getElementById('nav-wrap');if(w)w.style.display='none';}
+  }
+  // phone bottom bar for this app
+  const bb=document.querySelector('.bottom-bar');
+  if(bb)bb.innerHTML=ED.bottom.map(([t,icon,label])=>{
+    const [page,sub]=t.split(':');
+    const act=sub?"studyTab('"+sub+"')":"goToPage('"+page+"')";
+    return '<button class="bb-item'+(t===ED.bottom[0][0]?' active':'')+'" data-page="'+(sub?'sub:'+sub:page)+'" onclick="'+act+'"><span class="bi" aria-hidden="true">'+icon+'</span>'+esc(label)+'</button>';}).join('')
+    +'<button class="bb-item" id="bb-more" onclick="openMore()" aria-haspopup="dialog"><span class="bi" aria-hidden="true">☰</span>more</button>';
+}
+// links between the apps ("more" sheet + customise → your data)
+const ADDON_INFO=[['gifts','🎁','gifts & events'],['study','🎓','study'],['nourish','🥗','food & fitness'],['care','🩺','health & cycle']];
+function addonTiles(){
+  const list=ADDON_INFO.filter(([k])=>k!==EDITION);
+  return (EDITION!=='bloom'?'<a class="sheet-tile" style="text-decoration:none" href="./"><span class="bi" aria-hidden="true">🌸</span>planner</a>':'')
+    +list.map(([k,i,l])=>'<a class="sheet-tile" style="text-decoration:none" href="'+addonHref(k)+'"><span class="bi" aria-hidden="true">'+i+'</span>'+l+'</a>').join('');
+}
+// bloom study's bottom bar jumps straight to a study tab
+function studyTab(sub){
+  goToPage('study');
+  const btn=[...document.querySelectorAll('#study-subnav .sub-btn')].find(b=>(b.getAttribute('onclick')||'').includes("'"+sub+"'"));
+  if(btn)showStudy(sub,btn);
+  document.querySelectorAll('.bb-item[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='sub:'+sub));
+}
+// the "today at a glance" card sits at the top of each app's home page
+function placeGlance(){
+  const g=document.getElementById('glance'),home=document.getElementById('page-'+ED.home);if(!g||!home)return;
+  const anchor=home.querySelector('.nav-pager')||home.querySelector('.page-sub');
+  if(anchor&&anchor.nextSibling!==g)anchor.after(g);
+}
+
+/* ── bloom gifts: event planner ── */
+const EVENT_TYPES=[['party','🎈 party / birthday'],['wedding','💍 wedding'],['festival','🪔 festival'],['dinner','🍽️ dinner / get-together'],['shower','🍼 baby shower'],['other','📌 other']];
+const EVENT_TASKS={
+  party:['set the date & guest list','send invites','book or prep the venue','plan food & drinks','order the cake','decorations','music & games','return gifts','clean-up plan'],
+  wedding:['fix the budget','book the venue','guest list','send invitations','book the caterer','book the photographer','outfits & jewellery','mehendi / haldi / sangeet plans','decor & flowers','gifts for family','travel & stay for guests'],
+  festival:['clean & decorate the home','shopping list','sweets & snacks','gifts for family & friends','outfits','puja / prayer items','plan visits & calls'],
+  dinner:['decide the menu','grocery shopping','set the table','dessert','drinks','playlist'],
+  shower:['pick a theme','send invites','games','food','favours for guests','decor'],
+  other:['plan the details','invite people','arrange food','buy what you need']};
+function eventsAll(){return STORE.load('events',[]);}
+function _saveEvents(ev,rerender){STORE.save('events',ev);showSaved();if(rerender)renderEvents();renderGlance();}
+function addEvent(){
+  const ev=eventsAll(),id=_id();
+  ev.push({id,name:'',type:'party',date:'',budget:'',remind:7,guests:[],tasks:EVENT_TASKS.party.map(t=>({id:_id()+Math.floor(Math.random()*99),text:t,done:false})),costs:[],notes:''});
+  _saveEvents(ev,true);const el=document.querySelector('[data-ev="'+id+'"] input');if(el)el.focus();
+}
+function evSet(id,k,v){const ev=eventsAll(),e=ev.find(x=>x.id===id);if(!e)return;
+  if(k==='type'&&v!==e.type&&!e.tasks.some(t=>t.done)&&confirm('swap the checklist for the '+v+' checklist?'))e.tasks=(EVENT_TASKS[v]||EVENT_TASKS.other).map(t=>({id:_id()+Math.floor(Math.random()*99),text:t,done:false}));
+  e[k]=(k==='budget'||k==='remind')?(v===''?'':+v):v;_saveEvents(ev,k==='type'||k==='date'||k==='budget');}
+function evSub(id,list,sid,k,v){const ev=eventsAll(),e=ev.find(x=>x.id===id),it=e&&e[list].find(x=>x.id===sid);if(!it)return;it[k]=k==='amount'?(+v||0):v;_saveEvents(ev,k==='done'||k==='rsvp'||k==='amount');}
+function evAdd(id,list){const ev=eventsAll(),e=ev.find(x=>x.id===id);if(!e)return;const n={id:_id()};
+  if(list==='guests')Object.assign(n,{name:'',rsvp:'invited'});else if(list==='tasks')Object.assign(n,{text:'',done:false});else Object.assign(n,{item:'',amount:''});
+  e[list].push(n);_saveEvents(ev,true);const el=document.querySelector('[data-evs="'+id+'|'+list+'|'+n.id+'"]');if(el)el.focus();}
+function evDelSub(id,list,sid){const ev=eventsAll(),e=ev.find(x=>x.id===id);if(!e)return;e[list]=e[list].filter(x=>x.id!==sid);_saveEvents(ev,true);}
+function delEvent(id){if(!confirm('delete this event and its lists?'))return;_saveEvents(eventsAll().filter(x=>x.id!==id),true);}
+function upcomingEvents(within){const t=dk0(new Date());return eventsAll().filter(e=>e.name&&e.date).map(e=>({e,days:daysBetween(t,parseKey(e.date))})).filter(x=>x.days>=0&&x.days<=within).sort((a,b)=>a.days-b.days);}
+function renderEvents(){
+  const box=document.getElementById('events');if(!box)return;
+  const ev=eventsAll().slice().sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1),t=dk0(new Date());
+  const inp=(id,list,sid,k,v,ph,type)=>'<input type="'+(type||'text')+'" data-nolegacy="1" data-evs="'+id+'|'+list+'|'+sid+'" class="time-in" style="flex:1;min-width:0" value="'+esc(v==null?'':v)+'" placeholder="'+ph+'" aria-label="'+ph+'"'+(type==='number'?' min="0" step="any"':'')+' onchange="evSub('+id+',\''+list+'\','+sid+',\''+k+'\',this.value)">';
+  box.innerHTML=ev.map(e=>{
+    const days=e.date?daysBetween(t,parseKey(e.date)):null,spent=e.costs.reduce((s,c)=>s+(+c.amount||0),0),yes=e.guests.filter(g=>g.rsvp==='yes').length,done=e.tasks.filter(x=>x.done).length;
+    const over=+e.budget&&spent>+e.budget;
+    return '<div class="card" data-ev="'+e.id+'" style="margin-bottom:14px">'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'
+      +'<input type="text" data-nolegacy="1" class="time-in" style="flex:2;min-width:160px;font-size:15px;font-weight:600" value="'+esc(e.name)+'" placeholder="event name, e.g. Mum’s 60th" aria-label="event name" onchange="evSet('+e.id+',\'name\',this.value)">'
+      +'<select class="time-in" aria-label="event type" onchange="evSet('+e.id+',\'type\',this.value)">'+EVENT_TYPES.map(([v,l])=>'<option value="'+v+'"'+(e.type===v?' selected':'')+'>'+l+'</option>').join('')+'</select>'
+      +'<input type="date" class="time-in" value="'+esc(e.date)+'" aria-label="event date" onchange="evSet('+e.id+',\'date\',this.value)">'
+      +'<label style="font-size:11px;color:var(--muted)">budget <span class="cur-sym">'+curSym()+'</span><input type="number" class="time-in" style="width:100px" min="0" step="any" value="'+esc(e.budget)+'" aria-label="event budget" onchange="evSet('+e.id+',\'budget\',this.value)"></label>'
+      +'<button class="del-btn" onclick="delEvent('+e.id+')" aria-label="delete event">×</button></div>'
+      +'<div class="set-row" style="margin-bottom:12px">'
+      +(days!=null?'<span class="tag '+(days<=7&&days>=0?'tag-blush':'tag-lav')+'">'+(days<0?'was '+inDays(days):days===0?'today! 🎉':inDays(days))+'</span>':'<span class="tag tag-lav">pick a date</span>')
+      +'<span class="tag tag-mint">'+yes+' of '+e.guests.length+' coming</span><span class="tag tag-peach">'+done+'/'+e.tasks.length+' to-dos done</span>'
+      +'<span class="tag '+(over?'tag-blush':'tag-sky')+'">'+fmt(spent)+(+e.budget?' of '+fmt(+e.budget):'')+' spent'+(over?' · over budget':'')+'</span></div>'
+      +'<div class="grid3">'
+      +'<div><div class="set-label">👥 guests</div>'+e.guests.map(g=>'<div class="row-item" style="gap:6px">'+inp(e.id,'guests',g.id,'name',g.name,'name')
+        +'<select class="time-in" aria-label="RSVP" onchange="evSub('+e.id+',\'guests\','+g.id+',\'rsvp\',this.value)">'+[['invited','✉️ invited'],['yes','✅ coming'],['maybe','🤔 maybe'],['no','❌ can’t come']].map(([v,l])=>'<option value="'+v+'"'+(g.rsvp===v?' selected':'')+'>'+l+'</option>').join('')+'</select>'
+        +'<button class="del-btn" onclick="evDelSub('+e.id+',\'guests\','+g.id+')" aria-label="remove guest">×</button></div>').join('')+'<button class="add-btn" onclick="evAdd('+e.id+',\'guests\')">+ guest</button></div>'
+      +'<div><div class="set-label">✅ to-dos</div>'+e.tasks.map(x=>'<div class="row-item" style="gap:6px"><input type="checkbox" style="width:17px;height:17px;accent-color:var(--mint-d)"'+(x.done?' checked':'')+' aria-label="done: '+esc(x.text)+'" onchange="evSub('+e.id+',\'tasks\','+x.id+',\'done\',this.checked)">'
+        +inp(e.id,'tasks',x.id,'text',x.text,'to-do')+'<button class="del-btn" onclick="evDelSub('+e.id+',\'tasks\','+x.id+')" aria-label="remove to-do">×</button></div>').join('')+'<button class="add-btn" onclick="evAdd('+e.id+',\'tasks\')">+ to-do</button></div>'
+      +'<div><div class="set-label">💸 costs</div>'+e.costs.map(c=>'<div class="row-item" style="gap:6px">'+inp(e.id,'costs',c.id,'item',c.item,'item')+'<span style="width:90px">'+inp(e.id,'costs',c.id,'amount',c.amount,'amount','number')+'</span>'
+        +'<button class="del-btn" onclick="evDelSub('+e.id+',\'costs\','+c.id+')" aria-label="remove cost">×</button></div>').join('')+'<button class="add-btn" onclick="evAdd('+e.id+',\'costs\')">+ cost</button></div>'
+      +'</div></div>';}).join('')
+    +(ev.length?'':'<div class="ins-empty" style="margin-bottom:10px">plan a party, a wedding, a festival or a dinner — each event gets a ready-made checklist you can edit 🎉</div>')
+    +'<button class="add-btn" onclick="addEvent()">+ new event</button>';
+}
+
+/* ── bloom care: key health info (own storage so care’s backup/reset cover it) ── */
+function healthInfo(){
+  let h=STORE.load('healthInfo',null);
+  if(!h){const sf=STORE.load('staticFields',{});h={};['blood','allergies','conditions','emergency'].forEach(k=>{if(sf['f_health_'+k])h[k]=sf['f_health_'+k];});}  // carry over earlier entries
+  return h;
+}
+// phones: the 31-day habit grid opens scrolled to today
+function scrollHabitsToToday(){
+  const wrap=document.querySelector('#page-habits .habit-wrap'),cell=document.querySelector('#habit-tbl .hc[data-day="'+new Date().getDate()+'"]');
+  if(!wrap||!cell||wrap.scrollWidth<=wrap.clientWidth)return;
+  const first=document.querySelector('#habit-tbl td:first-child');
+  wrap.scrollLeft=Math.max(0,cell.parentElement.offsetLeft-(first?first.offsetWidth:0)-cell.offsetWidth*3);
+}
+function setHealthInfo(el){const h=healthInfo();h[el.dataset.hi]=el.value;STORE.save('healthInfo',h);showSaved();}
+function renderHealthInfo(){const h=healthInfo();document.querySelectorAll('[data-hi]').forEach(el=>{el.value=h[el.dataset.hi]||'';});}
+
+/* ════════════════════════════════════════════════════════════
    LIFE MODULES — meals & grocery, bills, debt payoff, fitness & diet,
    dates & gifts, study, health, cycle, year in review, today at a glance
 ════════════════════════════════════════════════════════════ */
@@ -3847,11 +4127,13 @@ function glist(cfg){GL[cfg.el]=cfg;renderGlist(cfg.el);}
 function _glCell(f,it,lid){
   const v=it[f.k]==null?'':it[f.k],flex=f.w||(f.type==='check'?.4:1);
   const on=' data-gl="'+lid+'|'+it.id+'|'+f.k+'" onchange="glSet(\''+lid+'\','+it.id+',\''+f.k+'\',this)"';
-  const base=' aria-label="'+esc(f.label)+'" data-nolegacy="1" style="flex:'+flex+'"'+on;
-  if(f.type==='select')return '<select'+base+'>'+f.opts.map(o=>{const val=Array.isArray(o)?o[0]:o,lab=Array.isArray(o)?o[1]:o;return '<option value="'+esc(val)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(lab)+'</option>';}).join('')+'</select>';
-  if(f.type==='check')return '<label class="gl-check" style="flex:'+flex+'"><input type="checkbox"'+(v?' checked':'')+' aria-label="'+esc(f.label)+'"'+on+'></label>';
-  if(f.type==='textarea')return '<textarea'+base+' placeholder="'+esc(f.ph||f.label)+'">'+esc(v)+'</textarea>';
-  return '<input type="'+(f.type||'text')+'"'+base+' value="'+esc(v)+'" placeholder="'+esc(f.ph||f.label)+'"'+(f.list?' list="'+f.list+'"':'')+(f.type==='number'?' min="0" step="any" inputmode="decimal"':'')+'>';
+  const base=' aria-label="'+esc(f.label)+'" data-nolegacy="1"'+on;
+  // each field sits in a label with a caption — the caption shows on phones, where column headings are hidden
+  const wrap=html=>'<label class="gl-f" style="flex:'+flex+'"><span class="gl-cap" aria-hidden="true">'+esc(f.label)+'</span>'+html+'</label>';
+  if(f.type==='select')return wrap('<select'+base+'>'+f.opts.map(o=>{const val=Array.isArray(o)?o[0]:o,lab=Array.isArray(o)?o[1]:o;return '<option value="'+esc(val)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(lab)+'</option>';}).join('')+'</select>');
+  if(f.type==='check')return '<label class="gl-check gl-f" style="flex:'+flex+'"><span class="gl-cap" aria-hidden="true">'+esc(f.label)+'</span><input type="checkbox"'+(v?' checked':'')+' aria-label="'+esc(f.label)+'"'+on+'></label>';
+  if(f.type==='textarea')return wrap('<textarea'+base+' placeholder="'+esc(f.ph||f.label)+'">'+esc(v)+'</textarea>');
+  return wrap('<input type="'+(f.type||'text')+'"'+base+' value="'+esc(v)+'" placeholder="'+esc(f.ph||f.label)+'"'+(f.list?' list="'+f.list+'"':'')+(f.type==='number'?' min="0" step="any" inputmode="decimal"':'')+'>');
 }
 function renderGlist(lid){
   const cfg=GL[lid],box=document.getElementById(lid);if(!cfg||!box)return;
@@ -3898,7 +4180,7 @@ function renderMeals(){
     const d=new Date(ws);d.setDate(ws.getDate()+i);
     h+='<div class="md'+(dateKey(d)===today?' today':'')+'">'+DAYS[d.getDay()].slice(0,3)+' '+d.getDate()+'</div>';
     MEAL_SLOTS.forEach(([s,name])=>{const v=plan[i+'_'+s]||'';
-      h+='<input type="text" list="recipe-names" data-slot="'+i+'_'+s+'" value="'+esc(v)+'" placeholder="…" aria-label="'+DAYS[d.getDay()]+' '+name+'"'+(findRecipe(v)?' class="has-recipe"':'')+' onchange="setMeal(this)">';});
+      h+='<input type="text" list="recipe-names" data-slot="'+i+'_'+s+'" value="'+esc(v)+'" placeholder="'+name+'" aria-label="'+DAYS[d.getDay()]+' '+name+'"'+(findRecipe(v)?' class="has-recipe"':'')+' onchange="setMeal(this)">';});
   }
   document.getElementById('meal-grid').innerHTML=h;
   document.getElementById('recipe-names').innerHTML=recipes().filter(r=>r.name).map(r=>'<option value="'+esc(r.name)+'">').join('');
@@ -4312,6 +4594,8 @@ function showStudy(sub,btn){
   document.querySelectorAll('#study-subnav .sub-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('study-'+sub).classList.add('active');btn.classList.add('active');
   if(sub==='exams')renderExams();if(sub==='grades')renderGrades();
+  const bbs=document.querySelectorAll('.bb-item[data-page^="sub:"]');
+  if(bbs.length){bbs.forEach(b=>b.classList.toggle('active',b.dataset.page==='sub:'+sub));const m=document.getElementById('bb-more');if(m)m.classList.toggle('active',![...bbs].some(b=>b.dataset.page==='sub:'+sub));}
 }
 function studyData(){return Object.assign({periods:['8:00','9:00','10:00','11:00','12:00','1:00','2:00','3:00'],tt:{}},STORE.load('study',{}));}
 function renderTimetable(){
@@ -4406,8 +4690,9 @@ function initHealth(){
 }
 
 /* ════════ CYCLE (optional — switched on in customise) ════════ */
-function sectionsCfg(){return Object.assign({hidden:[],cycle:false},STORE.load('sections',{}));}
-function cycleOn(){return !!sectionsCfg().cycle;}
+function sectionsCfg(){return Object.assign({hidden:[],cycle:false},STORE.load(edKey('sections'),{}));}
+// cycle lives in bloom care; elsewhere (e.g. the planner's insights) it shows if there's cycle data
+function cycleOn(){return inEdition('cycle')?!sectionsCfg().hidden.includes('cycle'):cycleData().periods.length>0;}
 function cycleData(){return Object.assign({periods:[],days:{},len:28,plen:5},STORE.load('cycle',{}));}
 function cycleStats(){
   const c=cycleData(),ps=c.periods.filter(p=>p.start).sort((a,b)=>a.start<b.start?-1:1),lens=[];
@@ -4506,23 +4791,24 @@ function renderCycleHistory(){
 }
 
 /* ════════ SECTION SWITCHES ════════ */
-const OPTIONAL_SECTIONS=['weekly','monthly','quarterly','habits','wellness','budget','reading','goals','mood','notes','vision','travel','meals','fitness','dates','study','health','review'];
-function setSection(id,on){const s=sectionsCfg();s.hidden=s.hidden.filter(x=>x!==id);if(!on)s.hidden.push(id);STORE.save('sections',s);applySections();}
-function setCycleOn(on){const s=sectionsCfg();s.cycle=on;STORE.save('sections',s);applySections();if(on){renderCycle();toast('cycle tracking is on — find it in your sections 🌙');}renderGlance();}
+const OPTIONAL_SECTIONS=['weekly','monthly','quarterly','habits','wellness','budget','reading','goals','mood','notes','vision','travel','review','meals','fitness','dates','events','health','cycle'];
+function sectionVisible(p){return inEdition(p)&&!sectionsCfg().hidden.includes(p);}
+function setSection(id,on){const s=sectionsCfg();s.hidden=s.hidden.filter(x=>x!==id);if(!on)s.hidden.push(id);STORE.save(edKey('sections'),s);applySections();renderGlance();}
 function applySections(){
   const s=sectionsCfg();
-  document.querySelectorAll('.tab-btn').forEach(b=>{const id=((b.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1];const hide=id==='cycle'?!s.cycle:s.hidden.includes(id);b.style.display=hide?'none':'';});
+  document.querySelectorAll('.tab-btn').forEach(b=>{const id=((b.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1];b.style.display=(!inEdition(id)||s.hidden.includes(id))?'none':'';});
   document.querySelectorAll('.bb-item[data-page]').forEach(b=>{b.style.display=s.hidden.includes(b.dataset.page)?'none':'';});
   const act=document.querySelector('.page.active');
-  if(act){const id=act.id.slice(5);if((id==='cycle'&&!s.cycle)||s.hidden.includes(id))goToPage('daily');}
+  if(act){const id=act.id.slice(5);if(!inEdition(id)||s.hidden.includes(id)){const first=ED.pages.find(p=>!s.hidden.includes(p))||ED.home;goToPage(first);}}
   updateNavFade();
 }
 function renderSectionsGroup(){
-  const s=sectionsCfg(),names={};document.querySelectorAll('.tab-btn').forEach(b=>{const id=((b.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1];names[id]=b.textContent.trim();});
+  const s=sectionsCfg(),names={},opts=OPTIONAL_SECTIONS.filter(inEdition);
+  if(opts.length<2)return '';   // single-page apps have nothing to hide
+  document.querySelectorAll('.tab-btn').forEach(b=>{const id=((b.getAttribute('onclick')||'').match(/'([^']+)'/)||[])[1];names[id]=b.textContent.trim();});
   return '<div class="set-group"><div class="set-label">sections</div>'
-    +'<div class="toggle"><div class="tl"><b>🌙 cycle tracking</b><span>adds a cycle page that predicts your next period and links it to your mood charts — off unless you turn it on</span></div><label class="switch"><input type="checkbox" '+(s.cycle?'checked':'')+' onchange="setCycleOn(this.checked)" aria-label="cycle tracking"><span></span></label></div>'
-    +'<p class="set-note" style="margin:10px 0 6px">show only what you use — hidden sections keep their data.</p><div class="set-row">'
-    +OPTIONAL_SECTIONS.map(id=>{const on=!s.hidden.includes(id);return '<button class="chip'+(on?' sel':'')+'" aria-pressed="'+on+'" onclick="setSection(\''+id+'\','+!on+');renderLookSec()">'+esc(names[id]||id)+'</button>';}).join('')+'</div></div>';
+    +'<p class="set-note" style="margin:0 0 6px">show only what you use — hidden sections keep their data.</p><div class="set-row">'
+    +opts.map(id=>{const on=!s.hidden.includes(id);return '<button class="chip'+(on?' sel':'')+'" aria-pressed="'+on+'" onclick="setSection(\''+id+'\','+!on+');renderLookSec()">'+esc(names[id]||id)+'</button>';}).join('')+'</div></div>';
 }
 
 /* ════════ YEAR IN REVIEW ════════ */
@@ -4560,39 +4846,43 @@ function renderReview(){
 /* ════════ TODAY AT A GLANCE (daily page) ════════ */
 function renderGlance(){
   const box=document.getElementById('glance');if(!box)return;
-  if(typeof dayOffset!=='undefined'&&dayOffset!==0){box.style.display='none';return;}
-  const s=sectionsCfg(),hid=id=>s.hidden.includes(id),chips=[],t=dk0(new Date());
+  if(ED.home==='daily'&&typeof dayOffset!=='undefined'&&dayOffset!==0){box.style.display='none';return;}
+  const s=sectionsCfg(),hid=id=>!sectionVisible(id),chips=[],t=dk0(new Date());
   const add=(icon,html,page,hot)=>chips.push('<button class="gl-chip'+(hot?' hot':'')+'" onclick="goToPage(\''+page+'\')">'+icon+' <span>'+html+'</span></button>');
   if(!hid('fitness')){const w=todaysWorkout();if(w&&!w.rest){const done=Object.keys((STORE.load('workoutLog',{})[dateKey(t)])||{}).length;add('🏋️','<b>'+FOCUS_NAME[w.focus]+'</b> · '+(done>=w.list.length?'done ✓':done+'/'+w.list.length),'fitness');}}
   if(!hid('meals')){const ws=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)),plan=(STORE.load('mealPlan',{})[dateKey(ws)])||{},i=(t.getDay()+6)%7;
     const m=MEAL_SLOTS.map(([k])=>plan[i+'_'+k]).filter(Boolean);if(m.length)add('🍽️','<b>'+esc(m.slice(0,2).join(' · '))+'</b>'+(m.length>2?' +'+(m.length-2):''),'meals');}
   if(!hid('budget'))billAlerts().filter(x=>x.days<=3).forEach(({b,days})=>add('💸','<b>'+esc(b.name)+'</b> '+fmt(+b.amount||0)+' · '+(days<0?'overdue':'due '+inDays(days)),'budget',days<=1));
   if(!hid('dates'))upcomingDates(14).filter(u=>u.days<=Math.max(7,+u.x.remind||0)).slice(0,3).forEach(u=>add(u.x.type==='birthday'?'🎂':'💞','<b>'+esc(u.x.name)+'</b> '+inDays(u.days),'dates',u.days<=1));
+  if(!hid('events'))upcomingEvents(30).slice(0,3).forEach(({e,days})=>{const left=e.tasks.filter(x=>!x.done).length;add('🎉','<b>'+esc(e.name)+'</b> '+inDays(days)+(left?' · '+left+' to-dos left':' · all set ✓'),'events',days<=2&&left>0);});
   if(!hid('study')){const cls=todaysClasses();if(cls.length)add('🎓','<b>'+cls.length+' class'+(cls.length>1?'es':'')+'</b> · '+esc(cls.slice(0,2).map(c=>c.subject).join(', ')),'study');
     STORE.load('assignments',[]).filter(a=>a.status!=='done'&&a.due).map(a=>({a,n:dueInfo(a)})).filter(x=>x.n<=2).slice(0,3).forEach(({a,n})=>add('📝','<b>'+esc(a.title||a.subject||'assignment')+'</b> '+(n<0?'overdue':'due '+inDays(n)),'study',n<=0));
     STORE.load('exams',[]).filter(e=>e.date).map(e=>({e,n:daysBetween(t,parseKey(e.date))})).filter(x=>x.n>=0&&x.n<=7).forEach(({e,n})=>add('⏳','<b>'+esc(e.name||e.subject||'exam')+'</b> '+inDays(n),'study',n<=1));}
   if(!hid('health')){const meds=STORE.load('meds',[]).filter(medActive);if(meds.length){const tk=medTaken();let tot=0,tak=0;meds.forEach(m=>{const ts=medTimes(m);(ts.length?ts:['any']).forEach(x=>{tot++;if(tk[m.id+'@'+x])tak++;});});add('💊','<b>medicines</b> '+tak+'/'+tot+' taken','health',false);}
     STORE.load('visits',[]).filter(v=>v.follow).map(v=>({v,n:daysBetween(t,parseKey(v.follow))})).filter(x=>x.n>=0&&x.n<=3).forEach(({v,n})=>add('👩‍⚕️','<b>'+esc(v.doctor||'follow-up')+'</b> '+inDays(n),'health',n<=1));}
-  if(s.cycle){const st=cycleStats(),pr=cyclePredict(st),ph=cyclePhaseOn(t,st);if(pr)add('🌙','<b>day '+(ph?ph.day:'–')+'</b> · '+(ph?PHASE_INFO[ph.phase][0].replace(/^\S+\s/,''):'')+' · '+(pr.late?'period late '+pr.late+'d':'period '+inDays(pr.inDays)),'cycle',pr.inDays<=2&&!pr.late);}
+  if(!hid('cycle')){const st=cycleStats(),pr=cyclePredict(st),ph=cyclePhaseOn(t,st);if(pr)add('🌙','<b>day '+(ph?ph.day:'–')+'</b> · '+(ph?PHASE_INFO[ph.phase][0].replace(/^\S+\s/,''):'')+' · '+(pr.late?'period late '+pr.late+'d':'period '+inDays(pr.inDays)),'cycle',pr.inDays<=2&&!pr.late);}
   box.style.display=chips.length?'':'none';
   box.innerHTML='<div class="section-label">☀️ today at a glance</div><div class="gl-items">'+chips.join('')+'</div>';
 }
 
 /* ════════ reminders for bills, dates, deadlines, periods + medicines ════════ */
 function lifeAlerts(){
-  const s=sectionsCfg(),out=[],t=dk0(new Date());
-  if(!s.hidden.includes('budget'))billAlerts().filter(x=>x.days===0||x.days===1).forEach(({b,days})=>out.push(['💸 '+b.name+' is due '+inDays(days),fmt(+b.amount||0)+(b.autopay?' · autopay':' · don’t forget to pay')]));
-  if(!s.hidden.includes('dates'))upcomingDates(60).filter(u=>u.days===0||u.days===(+u.x.remind||0)).forEach(u=>out.push([(u.x.type==='birthday'?'🎂 ':'💞 ')+u.x.name+' '+inDays(u.days),u.days?'time to sort a gift? 🎁':'send some love today 💌']));
-  if(!s.hidden.includes('study')){STORE.load('assignments',[]).filter(a=>a.status!=='done'&&dueInfo(a)===1).forEach(a=>out.push(['📝 '+(a.title||a.subject)+' is due tomorrow','you’ve got this ✨']));
+  const out=[],t=dk0(new Date()),vis=sectionVisible;
+  if(vis('events'))upcomingEvents(60).filter(({e,days})=>days===0||days===(+e.remind||7)).forEach(({e,days})=>{const left=e.tasks.filter(x=>!x.done).length;out.push(['🎉 '+e.name+' '+inDays(days),left?left+' to-dos left on your checklist':'everything’s ready — enjoy it 🎈']);});
+  if(vis('budget'))billAlerts().filter(x=>x.days===0||x.days===1).forEach(({b,days})=>out.push(['💸 '+b.name+' is due '+inDays(days),fmt(+b.amount||0)+(b.autopay?' · autopay':' · don’t forget to pay')]));
+  if(vis('dates'))upcomingDates(60).filter(u=>u.days===0||u.days===(+u.x.remind||0)).forEach(u=>out.push([(u.x.type==='birthday'?'🎂 ':'💞 ')+u.x.name+' '+inDays(u.days),u.days?'time to sort a gift? 🎁':'send some love today 💌']));
+  if(vis('study')){STORE.load('assignments',[]).filter(a=>a.status!=='done'&&dueInfo(a)===1).forEach(a=>out.push(['📝 '+(a.title||a.subject)+' is due tomorrow','you’ve got this ✨']));
     STORE.load('exams',[]).filter(e=>e.date&&daysBetween(t,parseKey(e.date))===1).forEach(e=>out.push(['⏳ '+(e.name||e.subject)+' exam tomorrow','early night & a calm morning 🌙']));}
-  if(s.cycle){const pr=cyclePredict();if(pr&&!pr.late&&(pr.inDays===2||pr.inDays===0))out.push(['🌙 period '+inDays(pr.inDays),'maybe pack some supplies 🌸']);}
+  if(vis('cycle')){const pr=cyclePredict();if(pr&&!pr.late&&(pr.inDays===2||pr.inDays===0))out.push(['🌙 period '+inDays(pr.inDays),'maybe pack some supplies 🌸']);}
+  if(vis('health'))STORE.load('visits',[]).filter(v=>v.follow&&daysBetween(t,parseKey(v.follow))===1).forEach(v=>out.push(['👩‍⚕️ follow-up with '+(v.doctor||'your doctor')+' tomorrow',v.reason||'']));
+  if(vis('fitness')){const w=todaysWorkout();if(w&&!w.rest){const done=Object.keys((STORE.load('workoutLog',{})[dateKey(t)])||{}).length;if(done<w.list.length)out.push(['🏋️ today: '+FOCUS_NAME[w.focus],w.list.length+' exercises · about '+fitProfile().minutes+' min']);}}
   return out;
 }
 
-const LIFE_RENDER={meals:()=>renderMeals(),fitness:()=>renderFitness(),dates:()=>renderDates(),cycle:()=>renderCycle(),review:()=>renderReview(),daily:()=>renderGlance(),health:()=>renderMedToday()};
+const LIFE_RENDER={meals:()=>renderMeals(),fitness:()=>renderFitness(),dates:()=>renderDates(),events:()=>renderEvents(),cycle:()=>renderCycle(),review:()=>renderReview(),daily:()=>renderGlance(),health:()=>{renderMedToday();renderHealthInfo();}};
 function initLife(){
   initMeals();initBills();initDebts();initDates();initStudy();initHealth();
-  renderFitness();renderCycle();renderReview();applySections();renderGlance();
+  renderFitness();renderCycle();renderReview();renderEvents();renderHealthInfo();applySections();placeGlance();renderGlance();
 }
 
 /* ════════════ CURRENCY ════════════
@@ -4733,7 +5023,8 @@ function renderCurrencyList(){
    we remember the last version both sides agreed on ("base") and do a
    3-way merge — field by field for objects, item by item (by id) for lists.
    Only when the very same field changed on both devices does the newer edit win. */
-const SYNC_EXCLUDE=new Set(['focusTimer','remindersFired','reminders','fieldsVersion','soundEnabled']);
+// device-only settings (each app's own reminder settings included)
+const SYNC_EXCLUDE={has:k=>['focusTimer','fieldsVersion','soundEnabled'].includes(k)||/^reminders/.test(k)};
 const FIREBASE_SDK='https://www.gstatic.com/firebasejs/13.4.0/';
 
 /* How merging works
@@ -5030,6 +5321,7 @@ async function syncForgot(){
   try{await SYNC.remote.resetPassword(e);_syncMsg('check your inbox for a reset link 💌');}catch(err){_syncMsg(_syncErr(err),true);}
 }
 
+applyEdition();      // planner or one of the add-ons
 applyAppearance();   // theme the cover page straight away
 
 // Kick off setup

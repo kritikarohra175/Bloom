@@ -1,0 +1,18 @@
+{
+  "id": "./study/",
+  "name": "bloom study — study planner",
+  "short_name": "bloom study",
+  "description": "class timetable, assignments, exam countdowns, grades and cornell notes.",
+  "start_url": "./study/",
+  "scope": "./study/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F0FD",
+  "theme_color": "#7B5EA7",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/study-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/study-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/study-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

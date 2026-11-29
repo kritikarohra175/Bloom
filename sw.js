@@ -7,10 +7,14 @@
 
    When you change the list of files below, bump CACHE_VERSION. */
 
-const CACHE_VERSION = 'bloom-v6';
+const CACHE_VERSION = 'bloom-v7';
+// the planner plus the four add-on apps (each lives in its own folder)
+const APPS = ['', 'gifts/', 'study/', 'nourish/', 'care/'];
 const SHELL = [
-  './',
+  ...APPS.map(a => './' + a),
   './index.html',
+  './manifest-gifts.webmanifest', './manifest-study.webmanifest', './manifest-nourish.webmanifest', './manifest-care.webmanifest',
+  './icons/gifts-192.png', './icons/study-192.png', './icons/nourish-192.png', './icons/care-192.png',
   './firebase-config.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
@@ -39,8 +43,9 @@ self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      // reminders come from one of the bloom apps — prefer a window of that app if one is open
       const open = list.find(c => c.url.startsWith(self.registration.scope));
-      return open ? open.focus() : self.clients.openWindow('./');
+      return open ? open.focus() : self.clients.openWindow(event.notification.data && event.notification.data.app || './');
     })
   );
 });
@@ -50,18 +55,16 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // The planner page: try the network, fall back to the cached copy offline.
+  // An app page (planner or add-on): try the network, fall back to that app's cached copy offline.
   if (req.mode === 'navigate') {
+    const page = new URL('./', url).href;   // the app's folder, e.g. …/Bloom/study/
     event.respondWith(
       fetch(req)
         .then(res => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then(c => c.put('./index.html', copy));
-          }
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE_VERSION).then(c => c.put(page, copy)); }
           return res;
         })
-        .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
+        .catch(() => caches.match(page).then(r => r || caches.match('./index.html')))
     );
     return;
   }
