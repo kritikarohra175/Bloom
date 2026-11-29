@@ -7,7 +7,7 @@
 
    When you change the list of files below, bump CACHE_VERSION. */
 
-const CACHE_VERSION = 'bloom-v7';
+const CACHE_VERSION = 'bloom-v8';
 // the planner plus the four add-on apps (each lives in its own folder)
 const APPS = ['', 'gifts/', 'study/', 'nourish/', 'care/'];
 const SHELL = [

@@ -541,7 +541,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
 .skip-link{position:fixed;left:12px;top:-60px;z-index:3000;background:var(--text);color:var(--cream);padding:10px 18px;border-radius:12px;font-family:var(--font-body);font-size:13px;font-weight:600;text-decoration:none;transition:top .15s}
 .skip-link:focus{top:12px}
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  /* (skipped when someone picks "always full" motion in customise) */
+  html:not([data-motion=full]) *,html:not([data-motion=full]) *::before,html:not([data-motion=full]) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
 /* ══════════ SECTION TRANSITIONS (played by playFx; each app and section has its own) ══════════ */
@@ -582,10 +583,74 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable
 #fx-wash.w-ribbon{background:linear-gradient(115deg,transparent 40%,var(--blush) 40%,var(--blush) 47%,var(--lav) 47%,var(--lav) 53%,var(--blush) 53%,var(--blush) 60%,transparent 60%);animation:fxRibbon .6s cubic-bezier(.65,0,.35,1) both}
 @keyframes fxWash{0%{opacity:0;transform:translateX(-60%)}35%{opacity:.85}100%{opacity:0;transform:translateX(60%)}}
 @keyframes fxRibbon{0%{opacity:.75;transform:translateX(-100%)}100%{opacity:.75;transform:translateX(100%)}}
-/* year in review confetti */
-.fx-confetti{position:fixed;inset:0;pointer-events:none;z-index:960;overflow:hidden}
-.fx-confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fxConf 1.4s cubic-bezier(.25,.6,.45,1) both}
-@keyframes fxConf{to{transform:translate(var(--x),75vh) rotate(var(--r));opacity:0}}
+/* confetti for big wins (drawn on a canvas by confettiBurst) */
+.fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:3500}
+
+/* ══════════ FULL-SCREEN PAGE TRANSITIONS (View Transitions) ══════════
+   the old page and the new page are captured as pictures and animated against each other.
+   html[data-vt] picks the style; --vt-ox/--vt-oy = where you tapped (the genie and iris aim there). */
+/* the header and the phone bottom bar stay put; everything else (the screen) is "root" and animates */
+body.app-open .nav{view-transition-name:bloom-nav}
+body.app-open .bottom-bar{view-transition-name:bloom-bar}
+::view-transition-old(bloom-bar),::view-transition-old(bloom-nav){display:none}
+::view-transition-new(bloom-bar),::view-transition-new(bloom-nav){animation:none}
+::view-transition{background:var(--cream)}
+html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root){mix-blend-mode:normal;animation-duration:var(--vt-dur,700ms);animation-fill-mode:both}
+/* 1 · genie: the old page gets sucked into the tab you tapped, like minimising a window on a mac */
+html[data-vt=genie]::view-transition-old(root){transform-origin:var(--vt-ox) var(--vt-oy);animation-name:vtGenieOut;animation-timing-function:cubic-bezier(.55,0,.8,.35);z-index:2}
+html[data-vt=genie][data-vt-up]::view-transition-old(root){animation-name:vtGenieOutUp}
+html[data-vt=genie]::view-transition-new(root){animation-name:vtGenieIn;animation-timing-function:cubic-bezier(.2,.9,.3,1);animation-delay:120ms}
+@keyframes vtGenieOut{0%{transform:none;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+  40%{transform:scale(.92,.95);clip-path:polygon(0 0,100% 0,calc(var(--vt-oxp) + 14%) 100%,calc(var(--vt-oxp) - 14%) 100%);opacity:1}
+  100%{transform:scale(.03,.02);clip-path:polygon(calc(var(--vt-oxp) - 30%) 0,calc(var(--vt-oxp) + 30%) 0,calc(var(--vt-oxp) + 2%) 100%,calc(var(--vt-oxp) - 2%) 100%);opacity:.2}}
+@keyframes vtGenieOutUp{0%{transform:none;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+  40%{transform:scale(.92,.95);clip-path:polygon(calc(var(--vt-oxp) - 14%) 0,calc(var(--vt-oxp) + 14%) 0,100% 100%,0 100%);opacity:1}
+  100%{transform:scale(.03,.02);clip-path:polygon(calc(var(--vt-oxp) - 2%) 0,calc(var(--vt-oxp) + 2%) 0,calc(var(--vt-oxp) + 30%) 100%,calc(var(--vt-oxp) - 30%) 100%);opacity:.2}}
+@keyframes vtGenieIn{from{opacity:0;transform:scale(.9);filter:blur(6px)}}
+/* 2 · page turn: the old page turns over its left edge like a page in a novel (going back: the page turns back in) */
+html[data-vt=turn]::view-transition-old(root){transform-origin:left center;animation-name:vtTurnOut;animation-timing-function:cubic-bezier(.45,.05,.35,1);z-index:2;backface-visibility:hidden}
+html[data-vt=turn]::view-transition-new(root){animation-name:vtUnder;animation-timing-function:ease-out}
+html[data-vt=turn][data-vt-back]::view-transition-old(root){animation-name:vtUnderOut;z-index:1}
+html[data-vt=turn][data-vt-back]::view-transition-new(root){transform-origin:left center;animation-name:vtTurnIn;animation-timing-function:cubic-bezier(.45,.05,.35,1);z-index:2;backface-visibility:hidden}
+@keyframes vtTurnOut{0%{transform:perspective(2200px) rotateY(0);filter:brightness(1) drop-shadow(0 0 0 rgba(0,0,0,0))}
+  50%{filter:brightness(.82) drop-shadow(-30px 10px 30px rgba(0,0,0,.25))}
+  100%{transform:perspective(2200px) rotateY(-180deg);filter:brightness(.6)}}
+@keyframes vtTurnIn{0%{transform:perspective(2200px) rotateY(-180deg);filter:brightness(.6)}
+  50%{filter:brightness(.82) drop-shadow(-30px 10px 30px rgba(0,0,0,.25))}
+  100%{transform:perspective(2200px) rotateY(0);filter:brightness(1)}}
+@keyframes vtUnder{from{filter:brightness(.78)}}
+@keyframes vtUnderOut{to{filter:brightness(.78)}}
+/* 3 · unwrap: the old page lifts off like a gift-box lid and the new one pops up out of the box */
+html[data-vt=unwrap]::view-transition-old(root){transform-origin:top center;animation-name:vtLidOff;animation-timing-function:cubic-bezier(.5,0,.75,.3);z-index:2}
+html[data-vt=unwrap]::view-transition-new(root){animation-name:vtPopUp;animation-timing-function:cubic-bezier(.3,1.5,.6,1);animation-delay:180ms}
+@keyframes vtLidOff{to{transform:perspective(1400px) translateY(-35%) rotateX(70deg) scale(.9);opacity:0}}
+@keyframes vtPopUp{from{transform:translateY(18%) scale(.55);opacity:0}to{transform:none;opacity:1}}
+/* 4 · cube: the two pages are faces of a cube that spins */
+html[data-vt=cube]::view-transition-old(root){transform-origin:right center;animation-name:vtCubeOut;animation-timing-function:cubic-bezier(.6,0,.4,1)}
+html[data-vt=cube]::view-transition-new(root){transform-origin:left center;animation-name:vtCubeIn;animation-timing-function:cubic-bezier(.6,0,.4,1)}
+html[data-vt=cube][data-vt-back]::view-transition-old(root){transform-origin:left center;animation-name:vtCubeOutB}
+html[data-vt=cube][data-vt-back]::view-transition-new(root){transform-origin:right center;animation-name:vtCubeInB}
+@keyframes vtCubeOut{to{transform:perspective(1300px) translateX(-100%) rotateY(-90deg);filter:brightness(.6)}}
+@keyframes vtCubeIn{from{transform:perspective(1300px) translateX(100%) rotateY(90deg);filter:brightness(.6)}}
+@keyframes vtCubeOutB{to{transform:perspective(1300px) translateX(100%) rotateY(90deg);filter:brightness(.6)}}
+@keyframes vtCubeInB{from{transform:perspective(1300px) translateX(-100%) rotateY(-90deg);filter:brightness(.6)}}
+/* 5 · iris: the new page opens out in a circle from where you tapped, the old one softly blurs away */
+html[data-vt=iris]::view-transition-old(root){animation-name:vtSoftAway;animation-timing-function:ease-in-out}
+html[data-vt=iris]::view-transition-new(root){animation-name:vtIris;animation-timing-function:cubic-bezier(.65,0,.35,1);z-index:2}
+@keyframes vtSoftAway{to{transform:scale(.94);filter:blur(6px) brightness(.9);opacity:.4}}
+@keyframes vtIris{from{clip-path:circle(0 at var(--vt-ox) var(--vt-oy))}to{clip-path:circle(160% at var(--vt-ox) var(--vt-oy))}}
+/* 6 · portal: you zoom through the old page into the new one */
+html[data-vt=portal]::view-transition-old(root){animation-name:vtZoomThrough;animation-timing-function:cubic-bezier(.5,0,.75,0);z-index:2}
+html[data-vt=portal]::view-transition-new(root){animation-name:vtZoomIn;animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+@keyframes vtZoomThrough{to{transform:scale(1.6);opacity:0;filter:blur(8px)}}
+@keyframes vtZoomIn{from{transform:scale(.7);opacity:0}}
+/* 7 · swipe: the old page is flicked off the screen like a card, the next one comes up from the stack */
+html[data-vt=swipe]::view-transition-old(root){transform-origin:50% 120%;animation-name:vtFlick;animation-timing-function:cubic-bezier(.5,0,.8,.4);z-index:2}
+html[data-vt=swipe][data-vt-back]::view-transition-old(root){animation-name:vtFlickB}
+html[data-vt=swipe]::view-transition-new(root){animation-name:vtFromStack;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
+@keyframes vtFlick{to{transform:translateX(-130%) rotate(-18deg);opacity:.6}}
+@keyframes vtFlickB{to{transform:translateX(130%) rotate(18deg);opacity:.6}}
+@keyframes vtFromStack{from{transform:scale(.86) translateY(30px);filter:brightness(.85);opacity:.5}}
 /* phone bottom bar: the highlight slides to the new tab */
 .bb-ind{position:absolute;left:0;top:6px;height:50px;width:0;border-radius:14px;background:var(--lav-l);pointer-events:none;z-index:0;opacity:0}
 .bb-ind.on{opacity:1}
@@ -1789,7 +1854,14 @@ function init(){
   setTimeout(()=>{migrateLegacyFields();restoreStaticFields();restoreDomLists();updateTravelFund();restoreCEFields();restoreHabitState();restoreWaterState();restoreMoodState();restoreQGoals();updateCalCellHighlights();initFeatures();},120);
 }
 
-function showPage(id,btn){
+// switching sections: plays this app's full-screen transition (see vtStart), then the section's own touches (playFx)
+function showPage(id,btn,after){
+  const prevPg=document.querySelector('.page.active'),prevId=prevPg?prevPg.id.slice(5):null;
+  const style=prevId!==id&&prevPg?vtStyle():null;
+  if(!style){_showPageNow(id,btn,false);if(after)after();return;}
+  vtStart(style,_fxIndex(id)-_fxIndex(prevId),()=>{_showPageNow(id,btn,true);if(after)after();},btn);
+}
+function _showPageNow(id,btn,inVT){
   const prevPg=document.querySelector('.page.active'),prevId=prevPg?prevPg.id.slice(5):null;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current');});
@@ -1809,11 +1881,17 @@ function showPage(id,btn){
   if(window.matchMedia('(max-width:640px)').matches)window.scrollTo({top:0});
   moveBottomInd();
   const pg=document.getElementById('page-'+id),sub=id==='study'?document.querySelector('#page-study .sub-page.active'):null;
-  if(prevId!==id||!prevPg)playFx(sub?'study:'+sub.id.slice(6):id,pg,_fxIndex(id)-_fxIndex(prevId));
+  if(prevId!==id||!prevPg)playFx(sub?'study:'+sub.id.slice(6):id,pg,_fxIndex(id)-_fxIndex(prevId),inVT);
   SOUND.navigate();
 }
 
 function showBudget(sub,btn){
+  const cur=document.querySelector('#page-budget .sub-page.active'),st=cur&&cur.id!=='budget-'+sub?vtStyle():null;
+  if(!st)return _showBudgetNow(sub,btn,false);
+  const subs=[...document.querySelectorAll('#budget-subnav .sub-btn')];
+  vtStart(st,subs.indexOf(btn)-subs.findIndex(b=>b.classList.contains('active')),()=>_showBudgetNow(sub,btn,true),btn);
+}
+function _showBudgetNow(sub,btn,inVT){
   document.querySelectorAll('#page-budget .sub-page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('#budget-subnav .sub-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('budget-'+sub).classList.add('active');
@@ -1821,16 +1899,22 @@ function showBudget(sub,btn){
   if(sub==='overview')updateBudgetOverview();
   if(sub==='bills')renderBills();
   if(sub==='debts')renderDebts();
-  playFx('budget:'+sub,document.getElementById('budget-'+sub));
+  playFx('budget:'+sub,document.getElementById('budget-'+sub),0,inVT);
 }
 
 function showReading(sub,btn){
+  const cur=document.querySelector('#page-reading .sub-page.active'),st=cur&&cur.id!=='reading-'+sub?vtStyle():null;
+  if(!st)return _showReadingNow(sub,btn,false);
+  const subs=[...document.querySelectorAll('#reading-subnav .sub-btn')];
+  vtStart(st,subs.indexOf(btn)-subs.findIndex(b=>b.classList.contains('active')),()=>_showReadingNow(sub,btn,true),btn);
+}
+function _showReadingNow(sub,btn,inVT){
   document.querySelectorAll('#page-reading .sub-page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('#reading-subnav .sub-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('reading-'+sub).classList.add('active');
   btn.classList.add('active');
   if(sub==='stats')updateReadingStats();
-  playFx('reading:'+sub,document.getElementById('reading-'+sub));
+  playFx('reading:'+sub,document.getElementById('reading-'+sub),0,inVT);
 }
 
 /* ─── DAILY ─── */
@@ -2127,6 +2211,7 @@ function renderIncomes(){
   document.getElementById('income-total').textContent=fmt(incomes.reduce((s,i)=>s+i.amount,0));
 }
 function addIncome(){const id=Date.now();incomes.push({id,name:'',amount:0});STORE.save('incomes',incomes);renderIncomes();showSaved();}
+function checkSavingsWin(id){const g=savingsGoals.find(x=>x.id==id);if(g&&+g.target>0&&+g.saved>=+g.target)celebrate('save-'+id,'savings goal reached: '+(g.name||'goal')+' 🎉');}
 function renderSavings(){
   const sl=document.getElementById('savings-list');sl.innerHTML='';
   savingsGoals.forEach(g=>{
@@ -2136,7 +2221,7 @@ function renderSavings(){
       +'<input type="text" style="font-size:15px;font-weight:600;color:var(--mint-d);background:transparent;border:none;outline:none" value="'+g.name+'" onchange="savingsGoals.find(x=>x.id=='+g.id+').name=this.value">'
       +'<button class="del-btn" onclick="savingsGoals=savingsGoals.filter(x=>x.id!='+g.id+');STORE.save(\'savingsGoals\',savingsGoals);renderSavings()">×</button></div>'
       +'<div style="display:flex;gap:16px;margin-top:8px;font-size:13px">'
-      +'<span style="color:var(--muted)">saved: <input type="number" style="width:80px;color:var(--mint-d);font-weight:600;border:none;background:transparent;outline:none" value="'+g.saved+'" onchange="savingsGoals.find(x=>x.id=='+g.id+').saved=+this.value;renderSavings()"></span>'
+      +'<span style="color:var(--muted)">saved: <input type="number" style="width:80px;color:var(--mint-d);font-weight:600;border:none;background:transparent;outline:none" value="'+g.saved+'" onchange="savingsGoals.find(x=>x.id=='+g.id+').saved=+this.value;renderSavings();checkSavingsWin('+g.id+')"></span>'
       +'<span style="color:var(--muted)">goal: <input type="number" style="width:80px;color:var(--text);border:none;background:transparent;outline:none" value="'+g.target+'" onchange="savingsGoals.find(x=>x.id=='+g.id+').target=+this.value;renderSavings()"></span>'
       +'<span class="tag tag-mint">'+pct+'%</span></div>'
       +'<div class="savings-bar-outer"><div class="savings-bar-inner" style="width:'+pct+'%"></div></div>';
@@ -2206,9 +2291,11 @@ function makeBookCard(b){
 function setBookStatus(id,status){
   const b=books.find(x=>x.id==id);if(!b)return;
   b.status=status;
-  if(status==='read'&&!b.finished)b.finished=dateKey(new Date());   // used by insights
+  const justFinished=status==='read'&&!b.finished;
+  if(justFinished)b.finished=dateKey(new Date());   // used by insights
   if(status!=='read')delete b.finished;
   STORE.save('books',books);renderShelf();renderCurrentBooks();
+  if(justFinished)celebrate('book-'+id,'you finished '+(b.title&&b.title!=='new book'?'“'+b.title+'”':'a book')+' 📚🎉');
 }
 function setRating(id,r){const b=books.find(x=>x.id===id);if(b){b.rating=r;STORE.save('books',books);renderShelf();}}
 function addBook(){const id=Date.now();const colors=['#C9B8F0','#F4C2D0','#B2E4D4','#FFD4B8','#B8D8F0'];books.push({id,title:'new book',author:'',status:'want to read',pages:0,read:0,rating:0,color:colors[books.length%colors.length]});STORE.save('books',books);renderShelf();showSaved();}
@@ -2783,6 +2870,9 @@ function toggleHabit(el) {
   STORE.save('habitState', state);
   updateStreakDisplay();
   showSaved();
+  // every habit ticked for that day → celebrate
+  const col=[...document.querySelectorAll('.hc[data-day="'+el.dataset.day+'"]')];
+  if(isDone&&col.length>1&&col.every(c=>c.classList.contains('done')))celebrate('habits-'+monthKey(new Date())+'-'+el.dataset.day,'every habit done for the day — amazing 🌟');
 }
 
 function saveHabitName(el) {
@@ -3336,7 +3426,41 @@ var FX={
   cycle:{p:'fxMoon',d:650,e:'cubic-bezier(.45,0,.25,1)'},
   _sub:{p:'fxRiseSm',d:280}
 };
-function motionLevel(){const m=getLook().motion||'full';return m==='off'?'off':(m==='subtle'||REDUCED_MOTION.matches)?'subtle':'full';}
+// motion: auto = full unless the device asks for reduced motion · full = always · subtle = quick fades · off
+function motionLevel(){const m=getLook().motion||'auto';return m==='off'?'off':m==='subtle'?'subtle':m==='full'?'full':REDUCED_MOTION.matches?'subtle':'full';}
+
+/* full-screen transitions — each app has its own signature; customise → "transition" can pick any of them */
+var VT_STYLES=[['genie','🪄 genie','squeezes into the tab you tap, like minimising a window on a mac'],['turn','📖 page turn','turns like a page in a novel'],
+  ['unwrap','🎁 unwrap','the page lifts off like a gift-box lid'],['cube','🧊 cube','spins like the side of a cube'],['iris','🌙 iris','opens in a circle from where you tap'],
+  ['portal','🌀 portal','zooms through into the next page'],['swipe','🃏 swipe','flicks away like a card']];
+var VT_APP={bloom:'genie',study:'turn',gifts:'unwrap',nourish:'cube',care:'iris'};
+var VT_DUR={genie:650,turn:850,unwrap:750,cube:700,iris:800,portal:600,swipe:600};
+var _vtTok=0,_lastTap=null;
+addEventListener('pointerdown',e=>{_lastTap={x:e.clientX,y:e.clientY,t:Date.now()};},true);
+function vtChoice(){return STORE.load(edKey('vtStyle'),'');}
+function vtStyle(){
+  if(!document.startViewTransition||!appOpen()||motionLevel()!=='full')return null;
+  return vtChoice()||VT_APP[EDITION]||'genie';
+}
+function _tapPoint(btn){
+  if(_lastTap&&Date.now()-_lastTap.t<1500)return _lastTap;
+  if(btn){const r=btn.getBoundingClientRect();if(r.width)return {x:r.left+r.width/2,y:r.top+r.height/2};}
+  return {x:innerWidth/2,y:innerHeight-40};
+}
+function vtStart(style,dir,update,btn){
+  const r=document.documentElement,pt=_tapPoint(btn),tok=++_vtTok;
+  r.style.setProperty('--vt-ox',Math.round(pt.x)+'px');r.style.setProperty('--vt-oy',Math.round(pt.y)+'px');
+  r.style.setProperty('--vt-oxp',(pt.x/innerWidth*100).toFixed(1)+'%');r.style.setProperty('--vt-dur',(VT_DUR[style]||700)+'ms');
+  r.dataset.vt=style;r.toggleAttribute('data-vt-up',pt.y<innerHeight/2);r.toggleAttribute('data-vt-back',dir<0);
+  const done=()=>{if(tok!==_vtTok)return;delete r.dataset.vt;r.removeAttribute('data-vt-up');r.removeAttribute('data-vt-back');};
+  let ran=false;const upd=()=>{if(ran)return;ran=true;update();};
+  if(document.hidden){upd();done();return;}
+  try{
+    const vt=document.startViewTransition(upd);vt.finished.finally(done);vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});
+    // safety net: if the browser can't draw (background tab, busy phone) never leave the page un-switched
+    setTimeout(()=>{if(!ran){try{vt.skipTransition();}catch(e){}upd();}},window.__vtSafety||600);
+  }catch(e){upd();done();}
+}
 var _fxTimer=0;
 function _fxClear(){
   document.querySelectorAll('[data-fxa]').forEach(e=>{e.style.removeProperty('animation');e.style.removeProperty('transform-origin');e.style.removeProperty('--fx-dir');e.style.removeProperty('--fx-rot');e.removeAttribute('data-fxa');});
@@ -3346,7 +3470,7 @@ function _fxRun(el,name,dur,ease,delay,origin){
   el.style.setProperty('animation',name+' '+dur+'ms '+ease+' '+(delay||0)+'ms both','important');
   if(origin)el.style.setProperty('transform-origin',origin);el.setAttribute('data-fxa','');
 }
-function playFx(key,el,dir){
+function playFx(key,el,dir,inVT){
   if(!window.FX||!window.REDUCED_MOTION_READY)return;   // nothing to play while the page is still starting up
   clearTimeout(_fxTimer);_fxClear();
   document.querySelectorAll('.fx-mark').forEach(m=>m.classList.remove('fx-mark'));
@@ -3355,12 +3479,14 @@ function playFx(key,el,dir){
   if(lvl==='subtle'){_fxRun(el,'fxFade',160,'ease-out',0);_fxTimer=setTimeout(_fxClear,300);return;}
   const app=FX_APP[EDITION]||FX_APP.bloom,s=FX[key]||(key.includes(':')?FX._sub:{}),dur=s.d||app.d,ease=s.e||app.e;
   el.style.setProperty('--fx-dir',dir<0?-1:1);
-  _fxRun(el,s.p||app.p,dur,ease,0,s.o);
+  // during a full-screen transition the page itself is already moving — only add the section's own touches
+  if(!inVT)_fxRun(el,s.p||app.p,dur,ease,0,s.o);
   let end=dur;
   const groups=(s.k||[]).concat(el.classList.contains('page')?[['.page-title','fxTitle',380,80]]:[]);
+  const lag=inVT?Math.round(VT_DUR[document.documentElement.dataset.vt||'']*.45||0):0;   // let the big transition land first
   groups.forEach(([sel,name,kd,base,origin])=>{
     [...el.querySelectorAll(sel)].slice(0,40).forEach((x,i)=>{
-      const dl=(base||0)+Math.min(i,14)*(s.st||app.st);
+      const dl=lag+(base||0)+Math.min(i,14)*(s.st||app.st);
       x.style.setProperty('--fx-rot',(i%2?3:-3)+'deg');_fxRun(x,name,kd||dur,ease,dl,origin);end=Math.max(end,dl+(kd||dur));
     });
   });
@@ -3375,11 +3501,47 @@ function fxWash(kind){
   if(!w){w=document.createElement('div');w.id='fx-wash';w.setAttribute('aria-hidden','true');w.onanimationend=()=>{w.className='';};document.body.appendChild(w);}
   w.className='';void w.offsetWidth;w.className='w-'+kind;
 }
-function fxConfetti(){
-  const box=document.createElement('div'),cols=['var(--lav)','var(--blush)','var(--mint)','var(--butter)','var(--peach)'];
-  box.className='fx-confetti';box.setAttribute('aria-hidden','true');
-  let h='';for(let i=0;i<28;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cols[i%5]+';--r:'+Math.round(Math.random()*720-360)+'deg;--x:'+Math.round(Math.random()*80-40)+'px;animation-delay:'+Math.round(Math.random()*250)+'ms;animation-duration:'+Math.round(1100+Math.random()*700)+'ms"></i>';
-  box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>box.remove(),2300);
+function fxConfetti(){confettiBurst();}
+
+/* ════════ CONFETTI for big wins ════════
+   two confetti cannons fire from the bottom corners (drawn on one canvas — smooth even on cheap phones).
+   celebrate(key,msg): each win celebrates once (key remembers it), with a toast + sound. */
+function confettiBurst(){
+  if(motionLevel()!=='full')return;
+  const c=document.createElement('canvas'),W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+  c.className='fx-canvas';c.setAttribute('aria-hidden','true');c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
+  const x=c.getContext('2d');x.scale(dpr,dpr);
+  const cs=getComputedStyle(document.documentElement);
+  const cols=['--lav','--blush','--mint','--butter','--peach','--sky','--lav-d','--blush-d','--mint-d'].map(v=>cs.getPropertyValue(v).trim()).filter(Boolean);
+  const N=W<500?130:200,P=[],k=Math.sqrt(H/800);
+  for(let i=0;i<N;i++){
+    const side=i%2,sp=(13+Math.random()*11)*k,ang=(55+Math.random()*30)*Math.PI/180;   // up and inwards
+    P.push({x:side?W+8:-8,y:H*.92,vx:(side?-1:1)*Math.cos(ang)*sp,vy:-Math.sin(ang)*sp,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,
+      w:6+Math.random()*6,h:8+Math.random()*8,col:cols[i%cols.length],shape:i%5,wob:Math.random()*6.28,delay:Math.random()<.5?0:Math.floor(Math.random()*14)});
+  }
+  let f=0;
+  const tick=()=>{
+    f++;x.clearRect(0,0,W,H);let alive=0;
+    P.forEach(p=>{
+      if(f<p.delay){alive++;return;}
+      p.vy+=.32*k;p.vx*=.985;p.vy*=.985;p.x+=p.vx+Math.sin(p.wob)*.6;p.y+=p.vy;p.r+=p.vr;p.wob+=.12;
+      if(p.y>H+30)return;alive++;
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.globalAlpha=f>150?Math.max(0,1-(f-150)/60):1;
+      if(p.shape===0){x.beginPath();x.arc(0,0,p.w/2,0,6.28);x.fill();}
+      else x.fillRect(-p.w/2,-p.h/2*Math.abs(Math.cos(p.wob)),p.w,p.h*Math.abs(Math.cos(p.wob))+1);   // flutters as it spins
+      x.restore();
+    });
+    if(alive&&f<210)requestAnimationFrame(tick);else c.remove();
+  };
+  requestAnimationFrame(tick);
+}
+function celebrate(key,msg){
+  if(key){const done=STORE.load('celebrated',{});if(done[key])return;done[key]=dateKey(new Date());
+    Object.keys(done).forEach(k=>{if(daysBetween(parseKey(done[k]),new Date())>400)delete done[k];});STORE.save('celebrated',done);}
+  if(msg)toast(msg);
+  try{SOUND.goalCheck();}catch(e){}
+  confettiBurst();
+  const ann=document.getElementById('sr-announce');if(ann&&msg)ann.textContent=msg;
 }
 // numbers roll up from 0; the real text is put back at the end (and nothing is overwritten if the page redraws meanwhile)
 function fxCount(el,n){
@@ -3560,9 +3722,9 @@ function openInstall(){
   openModal('install-modal');
 }
 function appOpen(){return document.getElementById('main-app').style.display!=='none';}
-function goToPage(id){
+function goToPage(id,after){
   const btn=[...document.querySelectorAll('.tab-btn')].find(b=>(b.getAttribute('onclick')||'').includes("'"+id+"'"));
-  if(btn){showPage(id,btn);btn.scrollIntoView({block:'nearest',inline:'center'});}
+  if(btn){showPage(id,btn,after);btn.scrollIntoView({block:'nearest',inline:'center'});}
 }
 function shortDate(d){return MONTHS[d.getMonth()].substring(0,3)+' '+d.getDate();}
 function parseKey(k){const p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
@@ -3609,8 +3771,11 @@ const THEMES=[
   {id:'midnight',name:'bloom at night',look:{accent:'lavender',paper:'cream',font:'classic',pattern:'none',mode:'dark',cards:'outlined',corners:'soft'}},
   {id:'moon',name:'moonlit plum',look:{accent:'plum',paper:'lilac',font:'editorial',pattern:'dots',mode:'dark',cards:'shadow',corners:'round'}}
 ];
-const MOTIONS=[{id:'full',name:'✨ full'},{id:'subtle',name:'🍃 subtle'},{id:'off',name:'⏸ off'}];
-const DEFAULT_LOOK={theme:'bloom',mode:'light',accent:'lavender',customAccent:'#C9B8F0',paper:'cream',font:'classic',size:'m',pattern:'none',corners:'soft',cards:'outlined',motion:'full'};
+const MOTIONS=[{id:'auto',name:'📱 match my device'},{id:'full',name:'✨ always full'},{id:'subtle',name:'🍃 subtle'},{id:'off',name:'⏸ off'}];
+function setVtStyle(id){STORE.save(edKey('vtStyle'),id);renderLookSec();
+  // show it off: play the chosen transition on the current page
+  const pg=document.querySelector('.page.active'),st=vtStyle();if(st&&pg)vtStart(st,1,()=>{},null);}
+const DEFAULT_LOOK={theme:'bloom',mode:'light',accent:'lavender',customAccent:'#C9B8F0',paper:'cream',font:'classic',size:'m',pattern:'none',corners:'soft',cards:'outlined',motion:'auto'};
 
 function hexToHsl(hex){
   const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
@@ -3631,7 +3796,7 @@ function loadFont(spec){
 function applyAppearance(){
   const s=getLook(),root=document.documentElement,st=root.style,dark=isDark(s);
   root.dataset.mode=dark?'dark':'light';
-  root.dataset.pattern=s.pattern;root.dataset.corners=s.corners;root.dataset.cards=s.cards;root.dataset.motion=s.motion||'full';
+  root.dataset.pattern=s.pattern;root.dataset.corners=s.corners;root.dataset.cards=s.cards;root.dataset.motion=s.motion||'auto';
   // accent colour → the lavender family, which drives tabs, buttons, highlights
   const accHex=s.accent==='custom'?s.customAccent:(ACCENTS.find(a=>a.id===s.accent)||ACCENTS[0]).hex;
   if(s.accent==='lavender'){['--lav','--lav-l','--lav-d'].forEach(v=>st.removeProperty(v));}
@@ -3700,7 +3865,10 @@ function renderLookSec(){
     +'<div class="set-group"><div class="set-label">text size</div><div class="set-row">'+chips(SIZES,'size')+'</div></div>'
     +'<div class="set-group"><div class="set-label">card style</div><div class="set-row">'+chips(CARDS,'cards')+'</div></div>'
     +'<div class="set-group"><div class="set-label">corners</div><div class="set-row">'+chips(CORNERS,'corners')+'</div></div>'
-    +'<div class="set-group"><div class="set-label">motion</div><div class="set-row">'+chips(MOTIONS,'motion')+'</div><div class="set-note">how sections animate when you switch. “subtle” is a quick fade'+(REDUCED_MOTION.matches?' — your device asks for reduced motion, so “full” plays as subtle':'')+'.</div></div>'
+    +'<div class="set-group"><div class="set-label">motion</div><div class="set-row">'+chips(MOTIONS,'motion')+'</div><div class="set-note">page transitions and confetti. “subtle” is a quick fade with no confetti'+(REDUCED_MOTION.matches?' — <b>your device asks for reduced motion</b>, so “match my device” plays as subtle. pick “always full” to see the transitions':'')+'.</div></div>'
+    +(document.startViewTransition?'<div class="set-group"><div class="set-label">page transition</div><div class="set-row">'
+      +[['','⭐ '+((VT_STYLES.find(v=>v[0]===VT_APP[EDITION])||VT_STYLES[0])[1].replace(/^\S+ /,''))+' (this app’s own)']].concat(VT_STYLES.map(v=>[v[0],v[1]])).map(([id,l])=>'<button class="chip'+(vtChoice()===id?' sel':'')+'" onclick="setVtStyle(\''+id+'\')">'+l+'</button>').join('')
+      +'</div><div class="set-note">'+esc((VT_STYLES.find(v=>v[0]===(vtChoice()||VT_APP[EDITION]))||VT_STYLES[0])[2])+'. tap one to preview it.</div></div>':'')
     +'<button class="mini-btn" onclick="STORE.save(\'look\',DEFAULT_LOOK);applyAppearance();renderLookSec();toast(\'back to the original bloom look ✦\')">↺ back to the original look</button>';
 }
 function showSetSec(id){
@@ -4211,9 +4379,10 @@ function addonTiles(){
 }
 // bloom study's bottom bar jumps straight to a study tab
 function studyTab(sub){
-  goToPage('study');
   const btn=[...document.querySelectorAll('#study-subnav .sub-btn')].find(b=>(b.getAttribute('onclick')||'').includes("'"+sub+"'"));
-  if(btn)showStudy(sub,btn);
+  // already on the study page → just turn to that part; otherwise open study on that part in one transition
+  if(document.getElementById('page-study').classList.contains('active')){if(btn)showStudy(sub,btn);}
+  else goToPage('study',()=>{if(btn)_showStudyNow(sub,btn,true);});
   document.querySelectorAll('.bb-item[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='sub:'+sub));
 }
 // the "today at a glance" card sits at the top of each app's home page
@@ -4242,7 +4411,8 @@ function addEvent(){
 function evSet(id,k,v){const ev=eventsAll(),e=ev.find(x=>x.id===id);if(!e)return;
   if(k==='type'&&v!==e.type&&!e.tasks.some(t=>t.done)&&confirm('swap the checklist for the '+v+' checklist?'))e.tasks=(EVENT_TASKS[v]||EVENT_TASKS.other).map(t=>({id:_id()+Math.floor(Math.random()*99),text:t,done:false}));
   e[k]=(k==='budget'||k==='remind')?(v===''?'':+v):v;_saveEvents(ev,k==='type'||k==='date'||k==='budget');}
-function evSub(id,list,sid,k,v){const ev=eventsAll(),e=ev.find(x=>x.id===id),it=e&&e[list].find(x=>x.id===sid);if(!it)return;it[k]=k==='amount'?(+v||0):v;_saveEvents(ev,k==='done'||k==='rsvp'||k==='amount');}
+function evSub(id,list,sid,k,v){const ev=eventsAll(),e=ev.find(x=>x.id===id),it=e&&e[list].find(x=>x.id===sid);if(!it)return;it[k]=k==='amount'?(+v||0):v;_saveEvents(ev,k==='done'||k==='rsvp'||k==='amount');
+  if(list==='tasks'&&k==='done'&&v&&e.tasks.length>1&&e.tasks.every(t=>t.done))celebrate('event-'+id,'everything for '+(e.name||'your event')+' is ready 🎉');}
 function evAdd(id,list){const ev=eventsAll(),e=ev.find(x=>x.id===id);if(!e)return;const n={id:_id()};
   if(list==='guests')Object.assign(n,{name:'',rsvp:'invited'});else if(list==='tasks')Object.assign(n,{text:'',done:false});else Object.assign(n,{item:'',amount:''});
   e[list].push(n);_saveEvents(ev,true);const el=document.querySelector('[data-evs="'+id+'|'+list+'|'+n.id+'"]');if(el)el.focus();}
@@ -4344,6 +4514,16 @@ function glSet(lid,id,k,el){
   STORE.save(cfg.key,items);showSaved();
   if(cfg.sort||cfg.extra||cfg.rowClass)renderGlist(lid);
   if(cfg.onChange)cfg.onChange();
+  glWins(cfg.key,items,it,k);
+}
+// big wins inside editable lists
+function glWins(key,items,it,k){
+  const v=it[k];
+  if(key==='debts'&&k==='balance'&&v!==''&&+v===0)celebrate('debt-'+it.id,(it.name||'a debt')+' is paid off! 🎉');
+  if(key==='gifts'&&k==='status'&&v==='given')celebrate('gift-'+it.id,'gift given 💝 — they’re going to love it');
+  if(key==='assignments'&&k==='status'&&v==='done'&&items.length>1&&items.every(a=>a.status==='done'))celebrate('assign-all-'+dateKey(new Date()),'every assignment done — go you 🎓');
+  if(key==='grades'&&(k==='score'||k==='max')&&+it.max>0&&+it.score/+it.max>=.9)celebrate('grade-'+it.id,'90%+ on '+(it.item||it.subject||'that one')+' — brilliant 🌟');
+  if(key==='vaccines'&&k==='date'&&v&&v<=dateKey(new Date())&&daysBetween(parseKey(v),new Date())<=14)celebrate('vax-'+it.id,'check-up done — well done for looking after yourself 🩺');
 }
 function glDel(lid,id){
   const cfg=GL[lid];STORE.save(cfg.key,STORE.load(cfg.key,[]).filter(x=>x.id!==id));renderGlist(lid);if(cfg.onChange)cfg.onChange();
@@ -4376,6 +4556,7 @@ function setMeal(el){
   const all=STORE.load('mealPlan',{}),wk=mealWeekKey(),p=all[wk]=all[wk]||{},v=el.value.trim();
   if(v)p[el.dataset.slot]=v;else delete p[el.dataset.slot];
   STORE.save('mealPlan',all);el.classList.toggle('has-recipe',!!findRecipe(v));renderGrocery();showSaved();
+  if(v&&Object.keys(p).length>=7*MEAL_SLOTS.length)celebrate('meals-'+wk,'a whole week of meals planned 🥗🎉');
 }
 const ING_UNITS={g:'g',gm:'g',gms:'g',gram:'g',grams:'g',kg:'kg',mg:'mg',ml:'ml',l:'l',litre:'l',liter:'l',litres:'l',liters:'l',cup:'cup',cups:'cup',tbsp:'tbsp',tablespoon:'tbsp',tablespoons:'tbsp',tsp:'tsp',teaspoon:'tsp',teaspoons:'tsp',pinch:'pinch',piece:'pc',pieces:'pc',pc:'pc',pcs:'pc',clove:'clove',cloves:'clove',slice:'slice',slices:'slice',can:'can',cans:'can',pack:'pack',packs:'pack',packet:'pack',bunch:'bunch',oz:'oz',lb:'lb',lbs:'lb',glass:'glass',glasses:'glass',handful:'handful',scoop:'scoop',scoops:'scoop'};
 const ING_FRAC={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
@@ -4430,9 +4611,10 @@ function renderGrocery(){
   box.innerHTML=h;
 }
 function _groc(){const all=STORE.load('grocery',{}),wk=mealWeekKey();all[wk]=all[wk]||{got:{},extra:[]};all[wk].got=all[wk].got||{};all[wk].extra=all[wk].extra||[];return [all,all[wk]];}
-function toggleGroc(key,on){const [all,g]=_groc();if(on)g.got[key]=true;else delete g.got[key];STORE.save('grocery',all);renderGrocery();}
+function toggleGroc(key,on){const [all,g]=_groc();if(on)g.got[key]=true;else delete g.got[key];STORE.save('grocery',all);renderGrocery();if(on)grocWin();}
+function grocWin(){const it=[...document.querySelectorAll('#grocery .groc-item')];if(it.length>=3&&it.every(x=>x.classList.contains('got')))celebrate('groc-'+mealWeekKey(),'grocery list done — fridge is full 🛒✨');}
 function addGrocExtra(){const i=document.getElementById('groc-add'),t=i.value.trim();if(!t)return;const [all,g]=_groc();g.extra.push({id:_id(),text:t,got:false});STORE.save('grocery',all);renderGrocery();document.getElementById('groc-add').focus();}
-function toggleGrocExtra(id,on){const [all,g]=_groc();const x=g.extra.find(e=>e.id===id);if(x)x.got=on;STORE.save('grocery',all);renderGrocery();}
+function toggleGrocExtra(id,on){const [all,g]=_groc();const x=g.extra.find(e=>e.id===id);if(x)x.got=on;STORE.save('grocery',all);renderGrocery();if(on)grocWin();}
 function delGrocExtra(id){const [all,g]=_groc();g.extra=g.extra.filter(e=>e.id!==id);STORE.save('grocery',all);renderGrocery();}
 function clearGrocTicks(){const [all,g]=_groc();g.got={};g.extra.forEach(e=>e.got=false);STORE.save('grocery',all);renderGrocery();}
 async function shareGrocery(){
@@ -4458,7 +4640,8 @@ function billDue(b,from){
 }
 function billThisMonth(b){const t=new Date(),dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return new Date(t.getFullYear(),t.getMonth(),Math.min(Math.max(1,+b.due||1),dim));}
 function billPaid(id){return !!((STORE.load('billsPaid',{})[monthKey(new Date())]||{})[id]);}
-function toggleBillPaid(id){const all=STORE.load('billsPaid',{}),mk=monthKey(new Date()),m=all[mk]=all[mk]||{};if(m[id])delete m[id];else m[id]=true;STORE.save('billsPaid',all);renderBills();renderGlance();}
+function toggleBillPaid(id){const all=STORE.load('billsPaid',{}),mk=monthKey(new Date()),m=all[mk]=all[mk]||{};if(m[id])delete m[id];else m[id]=true;STORE.save('billsPaid',all);renderBills();renderGlance();
+  const bl=STORE.load('bills',[]);if(m[id]&&bl.length>1&&bl.every(b=>m[b.id]))celebrate('bills-'+mk,'every bill paid this month 🧾✨');}
 function billAlerts(){ // unpaid bills due this month: overdue or within N days
   // autopay bills whose date has passed have almost certainly paid themselves — don't nag about those
   const t=dk0(new Date());return STORE.load('bills',[]).filter(b=>b.name&&!billPaid(b.id)).map(b=>({b,days:daysBetween(t,billThisMonth(b))})).filter(x=>!(x.b.autopay&&x.days<0));
@@ -4608,8 +4791,10 @@ function buildWorkoutPlan(p){
   return week;
 }
 function fitWeekDates(){const t=new Date(),ws=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7));return [...Array(7)].map((_,i)=>{const d=new Date(ws);d.setDate(ws.getDate()+i);return d;});}
-function toggleEx(dateK,name,on){const log=STORE.load('workoutLog',{}),d=log[dateK]=log[dateK]||{};if(on)d[name]=true;else delete d[name];if(!Object.keys(d).length)delete log[dateK];STORE.save('workoutLog',log);renderFitPlan();renderGlance();}
-function markDayDone(dateK,names){const log=STORE.load('workoutLog',{});log[dateK]={};names.forEach(n=>log[dateK][n]=true);STORE.save('workoutLog',log);renderFitPlan();renderGlance();toast('workout done — lovely work 💪');SOUND.goalCheck();}
+function toggleEx(dateK,name,on){const log=STORE.load('workoutLog',{}),d=log[dateK]=log[dateK]||{};if(on)d[name]=true;else delete d[name];if(!Object.keys(d).length)delete log[dateK];STORE.save('workoutLog',log);renderFitPlan();renderGlance();
+  if(on&&dateK===dateKey(new Date())){const w=todaysWorkout();if(w&&!w.rest&&w.list.length&&Object.keys(log[dateK]||{}).length>=w.list.length)celebrate('workout-'+dateK,'workout done — lovely work 💪');}}
+function markDayDone(dateK,names){const log=STORE.load('workoutLog',{});log[dateK]={};names.forEach(n=>log[dateK][n]=true);STORE.save('workoutLog',log);renderFitPlan();renderGlance();
+  const k='workout-'+dateK;if(STORE.load('celebrated',{})[k]){toast('workout done — lovely work 💪');SOUND.goalCheck();}else celebrate(k,'workout done — lovely work 💪');}
 function todaysWorkout(){const p=STORE.load('fitness',null);if(!p)return null;const w=buildWorkoutPlan();return w[(new Date().getDay()+6)%7];}
 function renderFitness(){
   const p=fitProfile();
@@ -4776,6 +4961,13 @@ function initDates(){
 /* ════════ STUDY ════════ */
 const STUDY_DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'];
 function showStudy(sub,btn){
+  const cur=document.querySelector('#page-study .sub-page.active'),onPage=document.getElementById('page-study').classList.contains('active');
+  const st=onPage&&cur&&cur.id!=='study-'+sub?vtStyle():null;
+  if(!st)return _showStudyNow(sub,btn,false);
+  const subs=[...document.querySelectorAll('#study-subnav .sub-btn')];
+  vtStart(st,subs.indexOf(btn)-subs.findIndex(b=>b.classList.contains('active')),()=>_showStudyNow(sub,btn,true),btn);
+}
+function _showStudyNow(sub,btn,inVT){
   document.querySelectorAll('#page-study .sub-page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('#study-subnav .sub-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('study-'+sub).classList.add('active');btn.classList.add('active');
@@ -4784,7 +4976,7 @@ function showStudy(sub,btn){
   if(bbs.length){bbs.forEach(b=>b.classList.toggle('active',b.dataset.page==='sub:'+sub));const m=document.getElementById('bb-more');if(m)m.classList.toggle('active',![...bbs].some(b=>b.dataset.page==='sub:'+sub));}
   moveBottomInd();
   const subs=[...document.querySelectorAll('#study-subnav .sub-btn')];
-  if(document.getElementById('page-study').classList.contains('active'))playFx('study:'+sub,document.getElementById('study-'+sub),subs.indexOf(btn)-(window._studyIdx||0));
+  if(document.getElementById('page-study').classList.contains('active'))playFx('study:'+sub,document.getElementById('study-'+sub),subs.indexOf(btn)-(window._studyIdx||0),inVT);
   window._studyIdx=subs.indexOf(btn);
 }
 function studyData(){return Object.assign({periods:['8:00','9:00','10:00','11:00','12:00','1:00','2:00','3:00'],tt:{}},STORE.load('study',{}));}
@@ -4852,7 +5044,8 @@ function medTimes(m){return (m.times||'').split(/[,;\s]+/).map(t=>t.trim()).filt
 function medActive(m){const t=dateKey(new Date());return m.name&&(!m.start||m.start<=t)&&(!m.end||m.end>=t);}
 function medTaken(){return STORE.load('medTaken',{})[dateKey(new Date())]||{};}
 function toggleDose(key){const all=STORE.load('medTaken',{}),t=dateKey(new Date()),d=all[t]=all[t]||{};if(d[key])delete d[key];else d[key]=true;
-  Object.keys(all).forEach(k=>{if(daysBetween(parseKey(k),new Date())>90)delete all[k];});STORE.save('medTaken',all);renderMedToday();renderGlance();}
+  Object.keys(all).forEach(k=>{if(daysBetween(parseKey(k),new Date())>90)delete all[k];});STORE.save('medTaken',all);renderMedToday();renderGlance();
+  const ds=[...document.querySelectorAll('#med-today .dose')];if(d[key]&&ds.length&&ds.every(b=>b.classList.contains('taken')))celebrate('meds-'+t,'all of today’s medicines taken 💊✨');}
 function renderMedToday(){
   const meds=STORE.load('meds',[]).filter(medActive),tk=medTaken();
   const doses=[];meds.forEach(m=>{const ts=medTimes(m);(ts.length?ts:['any']).forEach(t=>doses.push({m,t,key:m.id+'@'+t}));});
